@@ -3,7 +3,7 @@
    - HTML e JS do próprio site: rede primeiro, cache como reserva (deploys chegam na hora).
    - SDK do Firebase e fontes: cache. Firestore/Auth (APIs) NUNCA passam pelo cache.
    Para forçar a renovação de todo o cache, aumente VERSION. */
-const VERSION = 'nali-v4';
+const VERSION = 'nali-v5';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 
@@ -84,6 +84,9 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // Painel administrativo: nunca passa pelo cache do app (evita servir o admin no lugar do index offline)
+  if (url.origin === self.location.origin && /\/admin(\.html)?$/.test(url.pathname)) return;
 
   // Páginas: rede primeiro; offline cai no index em cache
   if (req.mode === 'navigate') {

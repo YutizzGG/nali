@@ -262,6 +262,15 @@ textarea.in{min-height:84px;resize:vertical}
 .phone-frame .pub{padding:14px 12px 20px;gap:12px;pointer-events:none}
 .phone-frame .pub-hero h1{font-size:24px}
 .copybox{display:flex;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 8px 8px 14px;word-break:break-all}
+
+/* Assinatura */
+.banner.sub{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.banner.sub>span{flex:1;min-width:220px}
+.banner.sub.warn{background:var(--warn-bg);color:var(--warn)}
+.banner.sub.bad{background:var(--bad-bg);color:var(--bad)}
+.chip.sub-ok{background:var(--ok-bg);color:var(--ok)} .chip.sub-warn{background:var(--warn-bg);color:var(--warn)} .chip.sub-bad{background:var(--bad-bg);color:var(--bad)}
+.in.keyin{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase}
+.ro-dis{opacity:.5}
 </style>
 </head>
 <body>
@@ -366,13 +375,38 @@ const IC = {
 Object.assign(IC, {
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
   share: '<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
-  "square-plus": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8"/><path d="M12 8v8"/>'
+  "square-plus": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M16 7l3 3M14 9l2 2"/>'
 });
 const LOGO_TEXT = "M922.3,511.0 921.3,512.0 921.3,726.7 922.0,727.7 955.0,727.7 955.7,727.0 955.7,511.7 954.7,511.0ZM535.0,557.0 528.3,567.7 524.0,576.3 519.7,587.3 517.3,595.7 515.0,608.0 514.3,617.0 514.7,630.0 515.7,638.3 517.3,647.0 520.0,655.7 524.0,666.0 529.3,676.0 534.7,684.3 542.3,694.0 551.3,703.0 560.3,710.3 570.7,717.0 581.3,722.3 593.3,727.0 607.0,730.3 620.3,732.0 632.3,732.3 642.0,731.7 656.3,729.0 668.7,725.0 680.0,719.7 690.7,713.0 702.3,704.0 718.7,687.0 727.0,675.0 731.0,668.0 733.0,663.3 734.3,662.0 735.0,662.7 735.0,727.3 769.0,727.3 769.0,616.7 768.3,607.7 766.3,596.3 763.3,586.0 759.3,575.7 755.3,567.7 749.3,558.0 739.3,545.3 730.0,536.3 720.0,528.3 710.0,522.0 698.0,516.0 685.7,511.3 675.7,508.7 667.0,507.0 652.3,505.3 633.3,505.3 615.3,507.3 604.7,509.7 590.3,514.3 583.3,517.3 569.0,525.0 558.7,532.3 552.0,538.0 543.7,546.3ZM649.3,523.7 664.3,526.0 674.7,529.3 682.0,532.7 688.7,536.3 697.0,542.0 701.0,545.3 712.0,556.7 719.0,566.3 725.0,577.0 728.0,583.7 731.0,592.3 734.3,609.0 735.0,618.7 734.7,626.0 732.3,637.0 727.3,651.3 719.7,666.0 713.7,674.7 707.3,682.3 697.0,692.3 689.7,698.0 678.7,705.0 671.7,708.3 662.0,712.0 647.0,715.3 627.3,715.3 619.7,714.0 609.7,711.0 602.3,708.0 592.7,702.7 586.7,698.3 579.3,692.0 575.0,687.7 568.7,680.0 563.3,672.0 557.7,661.3 555.3,656.0 552.3,646.7 550.3,637.7 549.0,628.0 548.7,618.7 549.3,609.7 551.0,599.7 553.3,591.0 556.3,582.7 562.0,571.0 567.7,562.3 573.3,555.0 578.7,549.3 585.3,543.3 597.0,535.3 605.7,531.0 619.3,526.3 624.7,525.0 635.3,523.7ZM458.0,539.3 450.0,531.7 443.3,526.3 430.7,518.7 419.0,513.3 407.3,509.7 396.7,507.3 383.7,505.7 367.3,505.0 355.7,505.7 340.3,507.7 327.7,510.7 316.7,514.3 306.7,518.7 293.3,526.0 284.3,532.3 275.7,539.7 265.7,551.3 259.3,562.0 253.3,576.7 251.3,584.0 249.7,593.0 248.7,602.3 248.7,727.3 283.0,727.3 283.0,605.0 284.3,592.7 287.0,581.0 290.7,570.7 296.7,559.3 302.7,551.0 309.7,543.7 317.3,537.3 328.7,530.7 336.3,527.3 348.7,523.7 360.3,522.0 367.0,521.7 377.0,522.3 388.3,524.3 398.3,527.7 408.3,532.3 416.3,537.7 426.3,546.7 434.0,556.3 437.7,562.3 441.3,570.0 445.0,580.3 447.0,588.7 448.7,602.0 449.0,727.3 482.7,727.7 483.3,722.3 483.3,606.0 482.3,593.7 479.3,578.3 473.7,562.7 465.7,549.0ZM810.7,408.3 810.3,667.7 811.0,675.3 812.3,682.7 816.0,694.0 821.3,703.7 825.0,708.3 830.7,714.0 839.7,720.7 847.3,724.7 860.3,729.0 873.7,731.0 885.7,731.3 886.3,730.7 886.0,719.3 877.3,718.3 869.7,716.0 863.7,713.0 856.7,707.7 850.7,700.3 846.7,693.0 844.7,687.7 842.7,679.3 841.7,668.0 842.0,409.7 841.7,408.3Z";
 const LOGO_STAR = "M1008.3,377.0 1007.7,387.3 1007.0,390.3 1007.0,394.0 1004.0,409.7 1000.7,419.0 998.3,424.0 997.7,424.7 997.7,425.3 994.7,430.0 991.7,433.7 986.0,439.3 981.3,443.0 970.3,449.0 961.0,452.0 959.7,452.0 957.3,453.0 956.0,453.0 953.0,454.0 940.7,455.3 955.0,457.0 956.7,457.7 960.0,458.0 968.3,460.7 970.0,461.7 974.0,463.0 979.3,466.0 985.3,470.3 990.0,474.7 994.0,479.7 998.7,487.0 1004.0,500.3 1005.0,504.0 1005.0,505.7 1006.0,509.7 1006.0,512.0 1007.0,516.0 1007.0,519.7 1007.3,520.0 1007.7,528.0 1008.0,528.3 1008.3,533.0 1008.7,528.3 1009.0,528.0 1009.0,521.7 1009.7,518.3 1009.7,515.0 1010.3,513.3 1010.7,509.3 1011.3,507.7 1011.7,504.3 1012.3,503.0 1012.7,500.3 1014.7,494.7 1019.7,484.0 1025.0,476.7 1033.0,469.0 1038.3,465.3 1042.0,463.7 1042.7,463.0 1056.7,458.0 1060.0,457.7 1061.7,457.0 1066.0,456.7 1068.0,456.0 1075.3,455.3 1058.7,453.0 1057.3,452.3 1051.7,451.0 1044.7,448.0 1039.3,445.0 1038.7,445.0 1032.7,441.0 1022.7,431.0 1020.0,427.0 1017.3,421.3 1016.7,420.7 1014.7,416.0 1014.7,415.0 1013.0,410.3 1010.0,396.3Z";
 const LOGO = (h = 30) => `<span class="logo" role="img" aria-label="Nali"><svg viewBox="245 374 836 362" height="${h}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${LOGO_TEXT}"/><path fill="#D591A1" d="${LOGO_STAR}"/></svg></span>`;
 const STAR = () => `<svg class="hero-star" viewBox="939 375 139 160" aria-hidden="true"><path d="${LOGO_STAR}"/></svg>`;
 const LEGAL_V = "2026-11-29";
+/* ---------- Assinatura (chaves de ativação) ----------
+   O pagamento é feito fora do site (PIX). A profissional recebe uma chave, informa aqui e a assinatura
+   vale 30 dias a partir da ativação. Quem garante isso são as regras do Firestore (relógio do servidor);
+   o que aparece na tela é só reflexo. */
+const CONTACT = { whatsapp: "5521974735058", email: "blankstudio.contato@gmail.com" };
+const waLink = msg => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(msg)}`;
+const DAY_MS = 86400000, WARN_DAYS = 7;
+const KEY_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sem 0, O, 1, I
+const KEY_RE = new RegExp(`^[${KEY_CHARS}]{16}$`);
+const normKey = s => { let k = String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (k.startsWith("NALI")) k = k.slice(4); return k; };
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+const keyHash = body => sha256Hex("nali-key:" + body); // mesmo cálculo do admin.html
+const subExpiresMs = s => (s && s.baseAt ? s.baseAt.toMillis() + s.totalDays * DAY_MS : 0);
+/** state: none | active | expiring (<= 7 dias) | expired */
+function subState(s) {
+  if (!s) return { state: "none", exp: 0, days: 0 };
+  const exp = subExpiresMs(s), now = Date.now();
+  if (exp <= now) return { state: "expired", exp, days: 0 };
+  const days = Math.ceil((exp - now) / DAY_MS);
+  return { state: days <= WARN_DAYS ? "expiring" : "active", exp, days };
+}
 const legalLinks = () => `<a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a>`;
 const avatarInner = pro => { const ph = pro?.photo; return typeof ph === "string" && ph.startsWith("data:image/jpeg;base64,") ? `<img src="${esc(ph)}" alt="">` : esc((pro?.businessName || pro?.name || "N").charAt(0).toUpperCase()); };
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ""}</svg>`;
@@ -447,15 +481,20 @@ async function run(el, fn) {
   catch (err) { console.error(err); if (!err?.handled) toast(friendlyError(err), "error"); }
   finally { delete el.dataset.busy; if (isBtn && el.isConnected) { el.classList.remove("loading"); el.disabled = false; } }
 }
+// Ações que alteram a agenda/serviços/horários: exigem assinatura vigente (as regras do Firestore também barram)
+const WRITE_ACTIONS = new Set(["bk-accept", "bk-reject", "bk-cancel", "bk-done", "svc-new", "svc-edit", "svc-del", "svc-restore", "blk-new", "blk-del"]);
+const WRITE_FORMS = new Set(["svc-add", "svc-edit", "svc-add-modal", "blk", "settings"]);
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-action]"); if (!el) return;
   const fn = A[el.dataset.action]; if (!fn) return;
   if (el.tagName === "A" && !el.hasAttribute("target")) e.preventDefault();
+  if (WRITE_ACTIONS.has(el.dataset.action) && blockedBySub()) return askSubscription();
   run(el, () => fn(el, e));
 });
 document.addEventListener("submit", e => {
   const f = e.target.closest("form[data-form]"); if (!f) return;
   e.preventDefault();
+  if (WRITE_FORMS.has(f.dataset.form) && blockedBySub()) return askSubscription();
   run(f.querySelector("[type=submit]") || f, () => F[f.dataset.form](f));
 });
 
@@ -507,8 +546,13 @@ async function fetchLocks(pid, date) {
    6. ESTADO E CAMADA DE DADOS
    ============================================================ */
 const S = { ready: false, loaded: false, user: null, pro: null, avail: null, services: [], bookings: [], customers: [], blocks: [],
-  authMode: "login", route: "home", ag: { view: "day", date: null }, reqTab: "pending", ob: { step: 1 }, draft: null, unsubs: [], expiring: new Set(), pendingName: "" };
+  authMode: "login", route: "home", ag: { view: "day", date: null }, reqTab: "pending", ob: { step: 1 }, draft: null, unsubs: [], expiring: new Set(), pendingName: "", sub: null, subKey: "" };
 const tzOf = () => S.pro?.timezone || localTz();
+const curSub = () => subState(S.sub);
+const subOk = () => ["active", "expiring"].includes(curSub().state);
+const fmtExp = ms => new Date(ms).toLocaleString("pt-BR", { dateStyle: "long", timeStyle: "short", timeZone: tzOf() });
+// Painel liberado só para consulta quando não há assinatura vigente (depois do onboarding)
+const blockedBySub = () => !!(S.user && S.pro?.onboardingDone && !subOk());
 const today = () => nowIn(tzOf()).date;
 const ref = (n, id) => doc(db, n, id);
 const col = n => collection(db, n);
@@ -516,7 +560,8 @@ const isExpired = b => b.status === "pending" && b.expiresAt && b.expiresAt.toMi
 const effStatus = b => (isExpired(b) ? "expired" : b.status);
 
 async function loadAccount(user) {
-  const [p, a] = await Promise.all([getDoc(ref("professionals", user.uid)), getDoc(ref("availability", user.uid))]);
+  const [p, a, sb] = await Promise.all([getDoc(ref("professionals", user.uid)), getDoc(ref("availability", user.uid)), getDoc(ref("subscriptions", user.uid))]);
+  S.sub = sb.exists() ? sb.data({ serverTimestamps: "estimate" }) : null;
   S.pro = p.exists() ? { id: user.uid, ...p.data() } : { id: user.uid, name: S.pendingName || "", onboardingStep: 1, onboardingDone: false, timezone: localTz() };
   S.avail = a.exists() ? a.data() : null;
   S.ob.step = S.pro.onboardingStep || 1;
@@ -525,7 +570,7 @@ async function loadAccount(user) {
   S.loaded = true;
 }
 let rafId = 0;
-function softRender() { cancelAnimationFrame(rafId); rafId = requestAnimationFrame(() => { if (!S.loaded || !S.user) return; if (S.pro?.onboardingDone) { if (["home", "agenda", "requests", "services", "clients"].includes(S.route)) renderShell(); } else if (S.ob.step === 2) renderOnboarding(); }); }
+function softRender() { cancelAnimationFrame(rafId); rafId = requestAnimationFrame(() => { if (!S.loaded || !S.user) return; if (S.pro?.onboardingDone) { if (["home", "agenda", "requests", "services", "clients", "plan"].includes(S.route)) renderShell(); } else if (S.ob.step === 2) renderOnboarding(); }); }
 function listen(name, key, uid, map) {
   const q = query(col(name), where("professionalId", "==", uid));
   S.unsubs.push(onSnapshot(q, snap => { S[key] = snap.docs.map(d => ({ id: d.id, ...d.data() })); if (map) S[key] = map(S[key]); if (key === "bookings") sweepExpired(); softRender(); },
@@ -537,19 +582,23 @@ function startListeners(uid) {
   listen("bookings", "bookings", uid, a => a.sort((x, y) => x.date.localeCompare(y.date) || x.startMin - y.startMin));
   listen("customers", "customers", uid, a => a.sort((x, y) => (x.name || "").localeCompare(y.name || "")));
   listen("blockedSlots", "blocks", uid);
+  S.unsubs.push(onSnapshot(ref("subscriptions", uid), snap => { S.sub = snap.exists() ? snap.data({ serverTimestamps: "estimate" }) : null; softRender(); },
+    err => console.warn("assinatura", err)));
 }
 function stopListeners() { S.unsubs.forEach(u => u()); S.unsubs = []; }
-function resetState() { stopListeners(); Object.assign(S, { loaded: false, pro: null, avail: null, services: [], bookings: [], customers: [], blocks: [], route: "home", draft: null, ob: { step: 1 } }); }
+function resetState() { stopListeners(); Object.assign(S, { sub: null, subKey: "", loaded: false, pro: null, avail: null, services: [], bookings: [], customers: [], blocks: [], route: "home", draft: null, ob: { step: 1 } }); }
 
 /** Marca como expiradas as solicitações pendentes fora do prazo e libera as travas. */
 function sweepExpired() {
-  if (!S.user) return;
+  if (!S.user || !subOk()) return; // sem assinatura vigente o painel é só leitura
   S.bookings.filter(isExpired).forEach(b => {
     if (S.expiring.has(b.id)) return; S.expiring.add(b.id);
     releaseBooking(b, "expired").catch(e => console.warn("expire", e)).finally(() => S.expiring.delete(b.id));
   });
 }
 setInterval(sweepExpired, 60000);
+// avisa a tela quando a assinatura muda de situação (ex.: vence com o painel aberto)
+setInterval(() => { if (!S.user || !S.loaded || !S.pro?.onboardingDone) return; const k = curSub().state; if (k !== S.subKey) { S.subKey = k; softRender(); } }, 30000);
 
 async function releaseBooking(b, status) {
   const uid = S.user.uid;
@@ -645,6 +694,7 @@ function renderAuth() {
         ${m === "signup" ? `<label class="f">Seu nome<input class="in" name="name" required minlength="2" maxlength="80" autocomplete="name"></label>` : ""}
         <label class="f">E-mail<input class="in" type="email" name="email" required autocomplete="email" inputmode="email"></label>
         ${m !== "reset" ? `<label class="f">Senha<input class="in" type="password" name="password" required minlength="6" autocomplete="${m === "login" ? "current-password" : "new-password"}"></label>` : ""}
+        ${m === "signup" ? `<label class="f">Chave de ativação <span class="hint">opcional — você recebe ao assinar</span><input class="in keyin" name="key" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NALI-XXXX-XXXX-XXXX-XXXX"></label>` : ""}
         ${m === "signup" ? `<label class="check"><input type="checkbox" name="terms" required><span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>` : ""}
         <button class="btn block" type="submit">${m === "reset" ? "Enviar link" : titles[m]}</button>
       </form>
@@ -659,9 +709,15 @@ F["auth-login"] = async f => { const d = new FormData(f); await signInWithEmailA
 F["auth-signup"] = async f => {
   const d = new FormData(f), name = d.get("name").trim(); S.pendingName = name;
   if (!d.get("terms")) throw new AppError("Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.");
+  const rawKey = String(d.get("key") || "").trim();
+  if (rawKey && !KEY_RE.test(normKey(rawKey))) throw new AppError("A chave de ativação parece incorreta. Confira, ou deixe o campo em branco e ative depois em Assinatura.");
   const cred = await createUserWithEmailAndPassword(auth, d.get("email").trim(), d.get("password"));
   await setDoc(ref("professionals", cred.user.uid), { name, timezone: localTz(), onboardingStep: 1, onboardingDone: false, termsAcceptedAt: serverTimestamp(), termsVersion: LEGAL_V, createdAt: serverTimestamp() }, { merge: true });
   if (S.pro) { S.pro.name = S.pro.name || name; }
+  if (rawKey) {
+    try { await redeemKey(rawKey, cred.user); toast("Assinatura ativada!", "ok"); }
+    catch (e) { console.error(e); toast("Conta criada, mas a chave não foi ativada: " + friendlyError(e) + " Tente de novo em Assinatura.", "error"); }
+  }
 };
 F["auth-reset"] = async f => { await sendPasswordResetEmail(auth, new FormData(f).get("email").trim()); toast("Se o e-mail existir, você receberá o link em instantes.", "ok"); S.authMode = "login"; renderAuth(); };
 A["logout"] = async () => { if (await confirmDialog("Sair da conta?", "Você precisará entrar novamente.", "Sair")) { await signOut(auth); } };
@@ -853,23 +909,29 @@ const activeServices = () => S.services.filter(s => s.active !== false);
 /* ============================================================
    9. APP DA PROFISSIONAL
    ============================================================ */
-const NAV = [["home", "Início", "home"], ["agenda", "Agenda", "calendar"], ["requests", "Solicitações", "inbox"], ["services", "Serviços", "sparkle"], ["clients", "Clientes", "users"], ["space", "Meu espaço", "store"], ["settings", "Configurações", "settings"]];
+const NAV = [["home", "Início", "home"], ["agenda", "Agenda", "calendar"], ["requests", "Solicitações", "inbox"], ["services", "Serviços", "sparkle"], ["clients", "Clientes", "users"], ["space", "Meu espaço", "store"], ["plan", "Assinatura", "key"], ["settings", "Configurações", "settings"]];
+const MORE = ["clients", "space", "plan", "settings"];
 const pendingCount = () => S.bookings.filter(b => effStatus(b) === "pending").length;
 
 A.skip = () => { const v = $("#view"); if (v) { v.focus({ preventScroll: false }); v.scrollIntoView(); } };
 function renderShell() {
   const y = window.scrollY, r = S.route, pc = pendingCount();
-  const link = ([k, l, i]) => `<a href="#/${k}" ${r === k ? 'aria-current="page"' : ""}>${icon(i)}<span>${l}</span>${k === "requests" && pc ? `<span class="dot">${pc}</span>` : ""}</a>`;
+  const link = ([k, l, i]) => `<a href="#/${k}" ${r === k ? 'aria-current="page"' : ""}>${icon(i)}<span>${l}</span>${k === "requests" && pc ? `<span class="dot">${pc}</span>` : ""}${k === "plan" && !subOk() ? `<span class="dot" aria-label="atenção">!</span>` : ""}</a>`;
   const mob = ["home", "agenda", "requests", "services"].map(k => NAV.find(n => n[0] === k));
   $("#app").innerHTML = `<div class="shell"><a class="skip" href="#" data-action="skip">Ir para o conteúdo</a>
     <aside class="side">${LOGO(28)}<nav class="nav" aria-label="Principal">${NAV.map(link).join("")}<button data-action="logout" style="margin-top:auto">${icon("out")}<span>Sair</span></button></nav></aside>
-    <main class="main"><div class="top-m">${LOGO(28)}</div><div class="page" id="view" tabindex="-1">${VIEWS[r]()}</div></main>
+    <main class="main"><div class="top-m">${LOGO(28)}</div><div class="page" id="view" tabindex="-1">${subBanner(r)}${VIEWS[r]()}</div></main>
     <nav class="bottom" aria-label="Principal">${mob.map(([k, l, i]) => `<a href="#/${k}" ${r === k ? 'aria-current="page"' : ""}>${icon(i)}${l}${k === "requests" && pc ? `<span class="dot">${pc}</span>` : ""}</a>`).join("")}
-      <button data-action="more" ${["clients", "space", "settings"].includes(r) ? 'aria-current="page"' : ""}>${icon("more")}Mais</button></nav></div>`;
+      <button data-action="more" ${MORE.includes(r) ? 'aria-current="page"' : ""}>${icon("more")}Mais</button></nav></div>`;
   window.scrollTo(0, y);
+  S.subKey = curSub().state;
+  if (blockedBySub()) { // modo somente leitura: botões de edição ficam esmaecidos (o clique abre a tela de ativação)
+    document.querySelectorAll("#view [data-action]").forEach(b => { if (WRITE_ACTIONS.has(b.dataset.action)) { b.classList.add("ro-dis"); b.setAttribute("aria-disabled", "true"); } });
+    document.querySelectorAll("#view form[data-form]").forEach(f => { if (WRITE_FORMS.has(f.dataset.form)) f.querySelectorAll("[type=submit]").forEach(b => { b.classList.add("ro-dis"); b.setAttribute("aria-disabled", "true"); }); });
+  }
   if (VIEWS_MOUNT[r]) VIEWS_MOUNT[r]();
 }
-A.more = () => setModal(`<div class="nav stack" style="gap:4px">${["clients", "space", "settings"].map(k => { const n = NAV.find(x => x[0] === k); return `<a href="#/${k}" data-native="1" data-action="close">${icon(n[2])}${n[1]}</a>`; }).join("")}<button data-action="close-logout">${icon("out")}Sair</button></div>`);
+A.more = () => setModal(`<div class="nav stack" style="gap:4px">${MORE.map(k => { const n = NAV.find(x => x[0] === k); return `<a href="#/${k}" data-native="1" data-action="close">${icon(n[2])}${n[1]}</a>`; }).join("")}<button data-action="close-logout">${icon("out")}Sair</button></div>`);
 A["close-logout"] = () => { closeModal(); return A.logout(); };
 document.addEventListener("click", e => { const a = e.target.closest("#modal .nav a"); if (a) { e.stopPropagation(); closeModal(); location.hash = a.getAttribute("href"); } }, true);
 window.addEventListener("hashchange", () => { if (!S.user || !S.pro?.onboardingDone) return; const r = location.hash.replace("#/", ""); if (VIEWS[r]) { S.route = r; renderShell(); window.scrollTo(0, 0); } });
@@ -900,6 +962,70 @@ VIEWS.home = () => {
     <div><h3 style="margin-bottom:10px">Atalhos</h3><div class="grid2 keep shortcuts">
       <a class="btn soft" href="#/requests">${icon("inbox")} Solicitações</a><a class="btn soft" href="#/agenda">${icon("calendar")} Agenda</a>
       <a class="btn soft" href="#/services">${icon("sparkle")} Serviços</a><a class="btn soft" href="#/space">${icon("copy")} Copiar meu link</a></div></div>`;
+};
+
+/* ---------- Assinatura ---------- */
+const redeemForm = () => `<form class="stack" data-form="redeem"><label class="f">Chave de ativação<input class="in keyin" name="key" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NALI-XXXX-XXXX-XXXX-XXXX"></label><button class="btn" type="submit">Ativar chave</button></form>`;
+const buyMsg = () => curSub().state === "none" ? "Olá! Quero adquirir o acesso à Nali." : "Olá! Quero renovar minha assinatura da Nali.";
+function subBanner(r) {
+  if (r === "plan") return "";
+  const { state, exp, days } = curSub();
+  if (state === "active") return "";
+  const btns = `<div class="row wrap"><a class="btn sm" href="#/plan">Inserir chave</a><a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(waLink(buyMsg()))}">WhatsApp</a></div>`;
+  if (state === "expiring") return `<div class="banner sub warn"><span>Sua assinatura vence em <b>${days} ${days === 1 ? "dia" : "dias"}</b> (${esc(fmtExp(exp))}). Renove com antecedência: os dias da nova chave são somados ao vencimento atual.</span>${btns}</div>`;
+  if (state === "expired") return `<div class="banner sub bad"><span><b>Assinatura expirada</b> em ${esc(fmtExp(exp))}. Sua agenda e sua página pública estão pausadas, mas seus dados continuam guardados.</span>${btns}</div>`;
+  return `<div class="banner sub"><span><b>Ative sua assinatura</b> para liberar a agenda e receber solicitações. Fale com a Nali para adquirir sua chave.</span>${btns}</div>`;
+}
+function askSubscription() {
+  const st = curSub().state;
+  setModal(`<h3>${st === "expired" ? "Assinatura expirada" : "Assinatura necessária"}</h3>
+    <p class="muted" style="margin:8px 0 14px">${st === "expired" ? "Sua agenda está pausada, mas todos os seus dados estão guardados. Insira uma nova chave de ativação para voltar a usar." : "Para usar esta função, ative sua assinatura com a chave que você recebeu."}</p>
+    ${redeemForm()}
+    <div class="row wrap" style="justify-content:space-between;margin-top:14px"><a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(waLink(buyMsg()))}">Falar no WhatsApp</a><button class="btn ghost" data-action="close">Fechar</button></div>`);
+}
+/** Resgata a chave: a transação marca a chave como usada e grava a assinatura no MESMO lote;
+    as regras do Firestore só aceitam as duas gravações juntas (chave "available" -> "used"). */
+async function redeemKey(raw, user = auth.currentUser) {
+  if (!user) throw new AppError("Entre na sua conta para ativar a chave.");
+  if (!globalThis.crypto?.subtle) throw new AppError("Abra a Nali por um endereço seguro (https) para ativar a chave.");
+  const body = normKey(raw);
+  if (!KEY_RE.test(body)) throw new AppError("Chave inválida. Ela tem o formato NALI-XXXX-XXXX-XXXX-XXXX; confira o que digitou.");
+  const hash = await keyHash(body), kref = ref("licenseKeys", hash), sref = ref("subscriptions", user.uid);
+  let renewed = false;
+  await runTransaction(db, async tx => {
+    const [k, s] = await Promise.all([tx.get(kref), tx.get(sref)]);
+    if (!k.exists()) throw new AppError("Chave não encontrada. Confira se digitou corretamente.");
+    const kd = k.data();
+    if (kd.status === "revoked") throw new AppError("Esta chave foi invalidada. Fale com a Nali.");
+    if (kd.status !== "available") throw new AppError("Esta chave já foi utilizada.");
+    const sd = s.exists() ? s.data() : null;
+    renewed = !!sd && ["active", "expiring"].includes(subState(sd).state); // vigente: soma os dias
+    tx.update(kref, { status: "used", usedBy: user.uid, usedByEmail: user.email, usedAt: serverTimestamp() });
+    tx.set(sref, { baseAt: renewed ? sd.baseAt : serverTimestamp(), totalDays: renewed ? sd.totalDays + kd.durationDays : kd.durationDays, lastKeyHash: hash, updatedAt: serverTimestamp() });
+  });
+  return { renewed };
+}
+F.redeem = async f => {
+  const r = await redeemKey(new FormData(f).get("key"));
+  closeModal(); f.reset();
+  toast(r.renewed ? "Chave aplicada: os dias foram somados ao seu vencimento." : "Assinatura ativada! Sua agenda está liberada.", "ok");
+};
+VIEWS.plan = () => {
+  const { state, exp, days } = curSub();
+  const cls = { active: "sub-ok", expiring: "sub-warn", expired: "sub-bad", none: "" }[state];
+  const label = { active: "Ativa", expiring: "Vence em breve", expired: "Expirada", none: "Sem assinatura" }[state];
+  const live = state === "active" || state === "expiring";
+  return `<h1>Assinatura</h1>
+    <div class="card stack"><div class="row between"><h3>Situação</h3><span class="chip ${cls}">${label}</span></div>
+      ${state === "none" ? `<p class="muted">Você ainda não ativou uma chave. Enquanto isso, sua agenda e sua página pública ficam pausadas e você pode apenas consultar o painel.</p>`
+        : `<div><div class="muted small">${live ? "Válida até" : "Expirou em"}</div><b style="font-family:var(--display);font-size:20px;font-weight:500">${esc(fmtExp(exp))}</b>${live ? `<div class="muted small">${days} ${days === 1 ? "dia restante" : "dias restantes"}</div>` : ""}</div>`}
+      ${state === "expired" ? `<p class="small muted">Enquanto estiver expirada, as clientes não conseguem solicitar horários e você só consulta seus dados. Nada foi apagado: ao ativar uma nova chave, tudo volta como estava.</p>` : ""}</div>
+    <div class="card stack"><h3>${state === "none" ? "Ativar assinatura" : "Renovar assinatura"}</h3>
+      ${redeemForm()}
+      <p class="small muted">A chave vale pelo período combinado (em geral 30 dias), contado a partir do momento em que você a ativa. Ela só pode ser usada uma vez, nesta conta.${live ? " Como sua assinatura ainda está ativa, os dias da nova chave são somados ao vencimento atual." : ""}</p></div>
+    <div class="card stack"><h3>Como obter uma chave</h3>
+      <ol class="ios-steps" style="margin:0"><li>Fale com a Nali pelo WhatsApp ou e-mail.</li><li>Faça o pagamento via PIX, direto para a Nali.</li><li>Depois de confirmado, você recebe a chave. Digite-a acima.</li></ol>
+      <div class="row wrap"><a class="btn" target="_blank" rel="noopener" href="${esc(waLink(buyMsg()))}">WhatsApp</a><a class="btn ghost" href="mailto:${CONTACT.email}?subject=${encodeURIComponent("Assinatura Nali")}">${esc(CONTACT.email)}</a></div></div>`;
 };
 
 /* ---------- Solicitações ---------- */
@@ -989,7 +1115,7 @@ VIEWS.space = () => {
       <label class="f">Descrição<textarea class="in" name="description" maxlength="300">${esc(p.description)}</textarea></label>
       <label class="f">Identificador público <span class="hint">alterar muda o link; o antigo deixa de funcionar</span><input class="in" name="slug" required pattern="[a-z0-9\\-]{3,30}" value="${esc(p.slug)}" autocapitalize="none"></label>
       <button class="btn" type="submit" style="align-self:flex-start">Salvar alterações</button></form></div>
-    <div class="stack"><h3>Prévia da página de agendamento</h3><div class="phone-frame">${publicMarkup({ pro: p, services: activeServices(), avail: S.avail || defaultAvail(), preview: true })}</div></div>`;
+    <div class="stack"><h3>Prévia da página de agendamento</h3><div class="phone-frame">${publicMarkup({ pro: p, services: activeServices(), avail: S.avail || defaultAvail(), preview: true, closed: !subOk() })}</div></div>`;
 };
 A.noop = () => {}; // links externos: não bloqueia o padrão (target=_blank)
 document.addEventListener("click", e => { const a = e.target.closest('a[data-action="noop"]'); if (a) e.stopPropagation(); }, true);
@@ -1035,7 +1161,7 @@ F.settings = async f => {
 };
 /* ---------- Direitos do titular: cópia e exclusão ---------- */
 A["data-export"] = () => {
-  const data = { exportadoEm: new Date().toISOString(), conta: { email: S.user.email, ...S.pro }, horarios: S.avail, servicos: S.services, agendamentos: S.bookings, clientes: S.customers, bloqueios: S.blocks };
+  const data = { exportadoEm: new Date().toISOString(), conta: { email: S.user.email, ...S.pro }, assinatura: S.sub, horarios: S.avail, servicos: S.services, agendamentos: S.bookings, clientes: S.customers, bloqueios: S.blocks };
   const json = JSON.stringify(data, (k, v) => v && typeof v.toMillis === "function" ? new Date(v.toMillis()).toISOString() : (k === "photo" && v ? "(foto de perfil omitida)" : v), 2);
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([json], { type: "application/json" })); a.download = "meus-dados-nali.json";
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Arquivo gerado.", "ok");
@@ -1148,19 +1274,19 @@ A["blk-del"] = async el => { const bl = S.blocks.find(x => x.id === el.dataset.i
    ============================================================ */
 const slugParam = new URLSearchParams(location.search).get("p");
 const statusParam = new URLSearchParams(location.search).get("s");
-const PUB = { slug: slugParam, state: "loading", pro: null, avail: null, services: [], svc: null, date: null, slots: [], loadingSlots: false, start: null, done: null };
+const PUB = { slug: slugParam, state: "loading", closed: false, pro: null, avail: null, services: [], svc: null, date: null, slots: [], loadingSlots: false, start: null, done: null };
 
 /** Marcação da página pública (usada também na prévia da profissional). */
-function publicMarkup({ pro, services, avail, preview = false }) {
+function publicMarkup({ pro, services, avail, preview = false, closed = false }) {
   const hours = [1, 2, 3, 4, 5, 6, 0].filter(i => avail?.days?.[i]?.open).map(i => `<div class="row between small"><span>${DOW[i]}</span><span class="muted">${avail.days[i].start}–${avail.days[i].end}</span></div>`).join("");
   let mine = []; if (!preview) { try { mine = JSON.parse(localStorage.getItem("nali_" + PUB.slug) || "[]"); } catch (_) {} }
   return `<div class="pub">
     <div class="pub-hero">${STAR()}<div class="avatar" aria-hidden="true">${avatarInner(pro)}</div>
       <h1>${esc(pro.businessName || "Meu espaço")}</h1><div class="muted">com ${esc(pro.name || "")}</div>${pro.description ? `<p style="margin-top:6px">${esc(pro.description)}</p>` : ""}</div>
-    <div class="card"><h2 style="margin-bottom:4px">Serviços</h2>
+    ${closed ? `<div class="card stack"><h2>Agenda indisponível</h2><p class="muted">No momento esta agenda não está recebendo novas solicitações. Tente novamente mais tarde.</p></div>` : `<div class="card"><h2 style="margin-bottom:4px">Serviços</h2>
       ${services.length ? services.map(s => `<div class="svc"><div class="grow"><b>${esc(s.name)}</b>${s.description ? `<div class="muted small">${esc(s.description)}</div>` : ""}<div class="muted small">${icon("clock").replace('class="ic"', 'class="ic" style="width:14px;height:14px;vertical-align:-2px"')} ${s.durationMin} min · <b style="color:var(--text)">${brl(s.price)}</b></div></div>
-        <button class="btn sm" ${preview ? "tabindex=-1" : `data-action="pub-pick" data-id="${s.id}"`}>Agendar</button></div>`).join("") : `<p class="muted" style="padding:14px 0">Nenhum serviço disponível no momento.</p>`}</div>
-    ${hours ? `<div class="card stack" style="gap:8px"><h3>Horário de atendimento</h3>${hours}</div>` : ""}
+        <button class="btn sm" ${preview ? "tabindex=-1" : `data-action="pub-pick" data-id="${s.id}"`}>Agendar</button></div>`).join("") : `<p class="muted" style="padding:14px 0">Nenhum serviço disponível no momento.</p>`}</div>`}
+    ${hours && !closed ? `<div class="card stack" style="gap:8px"><h3>Horário de atendimento</h3>${hours}</div>` : ""}
     ${mine.length ? `<div class="card stack" style="gap:8px"><h3>Minhas solicitações neste aparelho</h3>${mine.map(t => `<a href="?p=${esc(PUB.slug)}&s=${esc(t)}">Ver status da solicitação …${esc(t.slice(-5))}</a>`).join("")}</div>` : ""}
     <p class="pub-foot">Agendamento por ${LOGO(16)}</p>
     <p class="legal"><a href="privacidade.html" target="_blank" rel="noopener" ${preview ? 'tabindex="-1"' : ""}>Privacidade</a><a href="termos.html" target="_blank" rel="noopener" ${preview ? 'tabindex="-1"' : ""}>Termos</a></p></div>`;
@@ -1177,9 +1303,10 @@ async function loadPublic() {
     const s = await getDoc(ref("slugs", PUB.slug));
     if (!s.exists()) { PUB.state = "notfound"; return renderPublic(); }
     const pid = s.data().professionalId;
-    const [p, a, sv] = await Promise.all([getDoc(ref("professionals", pid)), getDoc(ref("availability", pid)), getDocs(query(col("services"), where("professionalId", "==", pid), where("active", "==", true)))]);
+    const [p, a, sv, sb] = await Promise.all([getDoc(ref("professionals", pid)), getDoc(ref("availability", pid)), getDocs(query(col("services"), where("professionalId", "==", pid), where("active", "==", true))), getDoc(ref("subscriptions", pid))]);
     if (!p.exists() || !p.data().onboardingDone || !a.exists()) { PUB.state = "notfound"; return renderPublic(); }
     PUB.pro = { id: pid, ...p.data() }; PUB.avail = a.data();
+    PUB.closed = !["active", "expiring"].includes(subState(sb.exists() ? sb.data() : null).state); // agenda pausada: sem assinatura vigente
     PUB.services = sv.docs.map(d => ({ id: d.id, ...d.data() })).sort((x, y) => x.name.localeCompare(y.name));
     document.title = `${PUB.pro.businessName} — Agendamento`;
     PUB.state = statusParam ? "status" : "page"; renderPublic();
@@ -1208,7 +1335,7 @@ function renderBookingSheet() {
       <p class="small muted">Usamos seu nome e telefone apenas para ${esc(PUB.pro.name || "a profissional")} confirmar e combinar este atendimento. Você pode pedir correção ou exclusão dos seus dados a ela. Veja a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
       <button class="btn block" type="submit">Enviar solicitação</button></form>` : ""}`);
 }
-A["pub-pick"] = el => { PUB.svc = PUB.services.find(s => s.id === el.dataset.id); PUB.date = null; PUB.start = null; PUB.slots = []; PUB.done = null; renderBookingSheet(); };
+A["pub-pick"] = el => { if (PUB.closed) return; PUB.svc = PUB.services.find(s => s.id === el.dataset.id); PUB.date = null; PUB.start = null; PUB.slots = []; PUB.done = null; renderBookingSheet(); };
 A["pub-day"] = async el => {
   PUB.date = el.dataset.date; PUB.start = null; PUB.loadingSlots = true; renderBookingSheet();
   try { const locks = await fetchLocks(PUB.pro.id, PUB.date); PUB.slots = computeSlots({ date: PUB.date, durationMin: PUB.svc.durationMin, avail: PUB.avail, locks, tz: ptz() }); }

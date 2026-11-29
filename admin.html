@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#A75E78">
+<title>Nali — Administração</title>
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  NALI — painel administrativo de assinaturas (uso exclusivo do dono do produto).
+  Gera, consulta e invalida chaves de ativação e mostra o status das assinaturas.
+  A segurança NÃO está aqui: está nas regras do Firestore (só quem tem o documento admins/{uid}
+  consegue listar profissionais, assinaturas e chaves ou criar/alterar chaves).
+-->
+<style>
+:root{
+  --ink:#633D45; --ink-d:#3F2530; --rose:#D591A1; --blush:#FDDFE6; --petal:#FBEBF0; --paper:#FFF8FA;
+  --bg:var(--paper); --white:#FFFFFF; --text:var(--ink-d); --gray:#6B5660; --line:#F3E3E8;
+  --ok:#276B4D; --ok-bg:#E4F3EC; --warn:#8A5A12; --warn-bg:#FBF0DA; --bad:#B13A52; --bad-bg:#FBE4E9;
+  --r:20px; --r-sm:14px; --shadow:0 1px 2px rgba(99,61,69,.05),0 12px 32px -16px rgba(99,61,69,.22);
+  --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --display:Outfit,"Avenir Next",Avenir,"Century Gothic",Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.5;font-size:15px;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;line-height:1.2;font-family:var(--display);font-weight:500;letter-spacing:-.015em}
+h1{font-size:28px} h2{font-size:22px} h3{font-size:18px}
+p{margin:0}
+a{color:var(--ink);text-decoration-color:var(--rose);text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.muted{color:var(--gray)} .small{font-size:13px} .center{text-align:center}
+.row{display:flex;align-items:center;gap:10px} .row.between{justify-content:space-between} .row.wrap{flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px} .grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 22px;font-weight:600;cursor:pointer;background:var(--ink);color:#fff;text-decoration:none;min-height:46px;transition:background .15s}
+.btn:hover{background:var(--ink-d)}
+.btn.soft{background:var(--blush);color:var(--ink)} .btn.soft:hover{background:#FACDD8}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid #E9CDD6} .btn.ghost:hover{background:var(--petal)}
+.btn.danger{background:var(--bad-bg);color:var(--bad)} .btn.danger:hover{background:#f6cfd7}
+.btn.sm{padding:6px 14px;min-height:36px;font-size:13px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ink)}
+label.f .hint{font-weight:400;color:var(--gray)}
+.in{width:100%;border:1.5px solid #A88995;border-radius:var(--r-sm);padding:10px 14px;background:#fff;min-height:44px}
+.in:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 4px rgba(213,145,161,.28)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.chip{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:3px 11px;border-radius:99px;background:var(--blush);color:var(--ink);white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.bad{background:var(--bad-bg);color:var(--bad)} .chip.off{background:#EEE9EC;color:#6c6269}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{padding:16px;border-radius:var(--r);background:#fff;border:1px solid var(--line)}
+.stat .n{font-family:var(--display);font-size:30px;font-weight:500;color:var(--ink)}
+.tabs{display:flex;gap:4px;background:var(--blush);padding:4px;border-radius:99px;width:max-content;max-width:100%;overflow:auto}
+.tabs button{border:0;background:transparent;padding:8px 16px;border-radius:99px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(99,61,69,.14)}
+.wrap-page{max-width:1100px;margin:0 auto;padding:22px 16px 80px;display:flex;flex-direction:column;gap:20px}
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 70% at 50% 0,var(--blush),var(--paper) 72%)}
+.auth .box{width:100%;max-width:420px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th{font-size:12px;text-align:left;color:var(--gray);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+tr:last-child td{border-bottom:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.keybox{display:flex;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 8px 8px 14px}
+.keybox .mono{font-size:15px;letter-spacing:.04em;flex:1;word-break:break-all}
+#modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(63,37,48,.5);padding:16px}
+#modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:24px;padding:24px 22px}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:60;display:flex;flex-direction:column;gap:8px;width:min(92vw,420px)}
+.toast{background:var(--ink-d);color:#fff;padding:13px 18px;border-radius:16px;font-size:14px;box-shadow:0 10px 28px rgba(63,37,48,.3)}
+.toast.error{background:var(--bad)} .toast.ok{background:var(--ok)}
+@media (max-width:720px){.stats{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" aria-hidden="true"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script type="module">
+import { firebaseConfig } from "./firebase-config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, collection, getDocs, writeBatch, runTransaction, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+
+/* ---------------- utilitários (mesmo cálculo de chave do index.html) ---------------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const digits = s => String(s || "").replace(/\D/g, "");
+const DAY_MS = 86400000, WARN_DAYS = 7;
+const KEY_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32 símbolos, sem 0/O/1/I
+async function sha256Hex(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+const keyHash = body => sha256Hex("nali-key:" + body);
+function genBody() { const a = new Uint8Array(16); crypto.getRandomValues(a); return [...a].map(b => KEY_CHARS[b & 31]).join(""); } // 256 é múltiplo de 32: sem viés
+const fmtKey = b => `NALI-${b.slice(0, 4)}-${b.slice(4, 8)}-${b.slice(8, 12)}-${b.slice(12)}`;
+const tsMs = t => (t && typeof t.toMillis === "function" ? t.toMillis() : 0);
+const fmtDT = ms => ms ? new Date(ms).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+const expMs = s => (s && s.baseAt ? tsMs(s.baseAt) + s.totalDays * DAY_MS : 0);
+function subState(s) {
+  if (!s) return { state: "none", exp: 0, days: 0 };
+  const exp = expMs(s), now = Date.now();
+  if (exp <= now) return { state: "expired", exp, days: 0 };
+  const days = Math.ceil((exp - now) / DAY_MS);
+  return { state: days <= WARN_DAYS ? "expiring" : "active", exp, days };
+}
+const SUB_LABEL = { active: "Ativa", expiring: "Vence em breve", expired: "Vencida", none: "Sem assinatura" };
+const SUB_CLS = { active: "ok", expiring: "warn", expired: "bad", none: "off" };
+const waPhone = p => { const d = digits(p); return d.length <= 11 ? "55" + d : d; };
+
+function toast(msg, kind = "") { const t = document.createElement("div"); t.className = `toast ${kind}`; t.textContent = msg; $("#toasts").appendChild(t); setTimeout(() => t.remove(), 4500); }
+const setModal = html => { const m = $("#modal"); m.innerHTML = `<div class="sheet">${html}</div>`; m.classList.add("open"); m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.removeAttribute("aria-hidden"); };
+const closeModal = () => { const m = $("#modal"); m.classList.remove("open"); m.innerHTML = ""; m.setAttribute("aria-hidden", "true"); };
+$("#modal").addEventListener("click", e => { if (e.target === $("#modal")) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+class AppError extends Error {}
+const errMsg = e => e instanceof AppError ? e.message
+  : e?.code === "permission-denied" ? "O Firestore recusou a operação (confira se o seu UID está em admins e se as regras novas foram publicadas)."
+  : e?.code === "auth/invalid-credential" || e?.code === "auth/wrong-password" || e?.code === "auth/user-not-found" ? "E-mail ou senha incorretos."
+  : e?.code === "auth/too-many-requests" ? "Muitas tentativas. Aguarde um pouco." : "Algo deu errado. Tente de novo.";
+
+/* ---------------- estado ---------------- */
+const A = { ready: false, user: null, admin: false, tab: "subs", fSub: "all", fKey: "all", q: "", pros: [], subs: new Map(), keys: [], loading: false };
+const ACT = {}, FRM = {};
+async function run(el, fn) {
+  if (el.dataset.busy) return; el.dataset.busy = "1"; if (el.tagName === "BUTTON") el.disabled = true;
+  try { await fn(); } catch (e) { console.error(e); toast(errMsg(e), "error"); }
+  finally { delete el.dataset.busy; if (el.isConnected && el.tagName === "BUTTON") el.disabled = false; }
+}
+document.addEventListener("click", e => { const el = e.target.closest("[data-action]"); if (!el || !ACT[el.dataset.action]) return; if (el.tagName === "A" && !el.hasAttribute("target")) e.preventDefault(); run(el, () => ACT[el.dataset.action](el)); });
+document.addEventListener("submit", e => { const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault(); run(f.querySelector("[type=submit]") || f, () => FRM[f.dataset.form](f)); });
+async function copyText(t) { try { await navigator.clipboard.writeText(t); } catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } }
+ACT.copy = async el => { await copyText(el.dataset.text); toast("Copiado.", "ok"); };
+ACT.close = () => closeModal();
+
+/* ---------------- dados ---------------- */
+async function load() {
+  A.loading = true; render();
+  try {
+    const [p, s, k] = await Promise.all([getDocs(collection(db, "professionals")), getDocs(collection(db, "subscriptions")), getDocs(collection(db, "licenseKeys"))]);
+    A.pros = p.docs.map(d => ({ id: d.id, ...d.data() }));
+    A.subs = new Map(s.docs.map(d => [d.id, d.data()]));
+    A.keys = k.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
+  } finally { A.loading = false; render(); }
+}
+const proName = uid => { const p = A.pros.find(x => x.id === uid); return p ? (p.businessName || p.name || "(sem nome)") : "(conta excluída)"; };
+
+function buildRows() {
+  const lastKey = new Map();
+  A.keys.filter(k => k.usedBy).forEach(k => { const c = lastKey.get(k.usedBy); if (!c || tsMs(k.usedAt) > tsMs(c.usedAt)) lastKey.set(k.usedBy, k); });
+  const rows = A.pros.map(p => ({ id: p.id, p, s: A.subs.get(p.id) || null }));
+  A.subs.forEach((s, uid) => { if (!A.pros.some(p => p.id === uid)) rows.push({ id: uid, p: null, s }); }); // conta excluída, assinatura registrada
+  rows.forEach(r => { r.st = subState(r.s); r.email = lastKey.get(r.id)?.usedByEmail || ""; });
+  const prio = { expiring: 0, active: 1, expired: 2, none: 3 };
+  rows.sort((a, b) => prio[a.st.state] - prio[b.st.state] || (a.st.state === "expired" ? b.st.exp - a.st.exp : a.st.exp - b.st.exp) || proName(a.id).localeCompare(proName(b.id)));
+  return rows;
+}
+
+/* ---------------- telas ---------------- */
+function render() {
+  const app = $("#app");
+  if (!A.ready) { app.innerHTML = `<div class="auth"><p class="muted">Carregando…</p></div>`; return; }
+  if (!A.user) {
+    app.innerHTML = `<div class="auth"><div class="box"><div class="card stack"><div><h2>Nali · Administração</h2><p class="muted small" style="margin-top:4px">Acesso restrito.</p></div>
+      <form class="stack" data-form="login"><label class="f">E-mail<input class="in" type="email" name="email" required autocomplete="username"></label>
+      <label class="f">Senha<input class="in" type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn block" type="submit">Entrar</button></form></div></div></div>`;
+    return;
+  }
+  if (!A.admin) {
+    app.innerHTML = `<div class="auth"><div class="box"><div class="card stack"><h2>Sem permissão de administradora</h2>
+      <p class="muted">Esta conta (${esc(A.user.email)}) ainda não está autorizada. Para autorizar, no <b>Console do Firebase › Firestore</b>, crie a coleção <b class="mono">admins</b> com um documento cujo <b>ID seja o UID abaixo</b> (pode ter qualquer campo, ex.: <span class="mono">ativo: true</span>), e recarregue esta página.</p>
+      <div class="keybox"><span class="mono small">${esc(A.user.uid)}</span><button class="btn soft sm" data-action="copy" data-text="${esc(A.user.uid)}">Copiar</button></div>
+      <button class="btn ghost" data-action="logout">Sair</button></div></div></div>`;
+    return;
+  }
+  const rows = buildRows();
+  const c = { live: 0, expiring: 0, expired: 0, none: 0 };
+  rows.forEach(r => { const s = r.st.state; if (s === "active" || s === "expiring") c.live++; if (s === "expiring") c.expiring++; if (s === "expired") c.expired++; if (s === "none") c.none++; });
+  const avail = A.keys.filter(k => k.status === "available").length;
+  app.innerHTML = `<div class="wrap-page">
+    <div class="row between wrap"><div><h1>Nali · Administração</h1><p class="muted small">${esc(A.user.email)}</p></div>
+      <div class="row wrap"><button class="btn ghost sm" data-action="reload">${A.loading ? "Atualizando…" : "Atualizar"}</button><button class="btn ghost sm" data-action="logout">Sair</button></div></div>
+    <div class="stats">
+      <div class="stat"><div class="n">${c.live}</div><span class="muted small">assinaturas vigentes</span></div>
+      <div class="stat"><div class="n">${c.expiring}</div><span class="muted small">vencem em até ${WARN_DAYS} dias</span></div>
+      <div class="stat"><div class="n">${c.expired}</div><span class="muted small">vencidas</span></div>
+      <div class="stat"><div class="n">${avail}</div><span class="muted small">chaves disponíveis</span></div></div>
+    <div class="tabs" role="group"><button data-action="tab" data-tab="subs" aria-pressed="${A.tab === "subs"}">Assinantes</button><button data-action="tab" data-tab="keys" aria-pressed="${A.tab === "keys"}">Chaves</button></div>
+    ${A.tab === "subs" ? subsView(rows, c) : keysView()}</div>`;
+}
+ACT.tab = el => { A.tab = el.dataset.tab; A.q = ""; render(); };
+ACT.reload = () => load();
+ACT.logout = () => signOut(auth);
+ACT.filter = el => { A[el.dataset.kind] = el.dataset.v; render(); };
+document.addEventListener("input", e => { if (e.target.id === "q") { A.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $("#q"); if (q) { q.focus(); q.setSelectionRange(pos, pos); } } });
+const match = (q, ...f) => { q = q.trim().toLowerCase(); return !q || f.some(x => String(x || "").toLowerCase().includes(q)); };
+
+function subsView(rows, c) {
+  const F = { all: "Todos", live: "Vigentes", expiring: "Vencendo", expired: "Vencidas", none: "Sem assinatura" };
+  const list = rows.filter(r => {
+    const s = r.st.state;
+    const okF = A.fSub === "all" || (A.fSub === "live" && (s === "active" || s === "expiring")) || A.fSub === s;
+    return okF && match(A.q, r.p?.name, r.p?.businessName, r.p?.phone, r.email, r.id);
+  });
+  return `<div class="row between wrap"><div class="tabs" role="group">${Object.entries(F).map(([k, l]) => `<button data-action="filter" data-kind="fSub" data-v="${k}" aria-pressed="${A.fSub === k}">${l}</button>`).join("")}</div>
+      <input class="in" id="q" type="search" placeholder="Buscar nome, espaço, telefone ou e-mail" style="max-width:340px" value="${esc(A.q)}"></div>
+    <div class="card tw">${list.length ? `<table><thead><tr><th>Profissional</th><th>Contato</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
+      ${list.map(r => { const p = r.p, s = r.st;
+        return `<tr><td><b>${esc(p?.businessName || p?.name || "(conta excluída)")}</b><div class="muted small">${esc(p?.businessName ? p.name : "")}${p?.slug ? ` · ?p=${esc(p.slug)}` : ""}</div></td>
+          <td>${p?.phone ? `<a target="_blank" rel="noopener" href="https://wa.me/${waPhone(p.phone)}">${esc(p.phone)}</a>` : `<span class="muted">—</span>`}<div class="muted small">${esc(r.email) || "e-mail: aparece após a 1ª chave"}</div></td>
+          <td><span class="chip ${SUB_CLS[s.state]}">${SUB_LABEL[s.state]}</span>${s.state !== "none" ? `<div class="small muted" style="margin-top:4px">${s.state === "expired" ? "venceu" : "vence"} em ${fmtDT(s.exp)}${s.state !== "expired" ? ` (${s.days} ${s.days === 1 ? "dia" : "dias"})` : ""}</div>` : ""}</td>
+          <td><div class="row wrap"><button class="btn soft sm" data-action="extend" data-uid="${esc(r.id)}">+ dias</button>${s.state === "active" || s.state === "expiring" ? `<button class="btn danger sm" data-action="end-sub" data-uid="${esc(r.id)}">Encerrar</button>` : ""}</div></td></tr>`; }).join("")}
+      </tbody></table>` : `<p class="muted center" style="padding:24px">Nenhum resultado.</p>`}</div>
+    <p class="small muted">“Vencendo” = faltam ${WARN_DAYS} dias ou menos. “Sem assinatura” = tem conta, mas nunca ativou uma chave.</p>`;
+}
+
+const KEY_LABEL = { available: "Disponível", used: "Usada", revoked: "Invalidada" };
+const KEY_CLS = { available: "ok", used: "warn", revoked: "off" };
+function keysView() {
+  const F = { all: "Todas", available: "Disponíveis", used: "Usadas", revoked: "Invalidadas" };
+  const list = A.keys.filter(k => (A.fKey === "all" || k.status === A.fKey) && match(A.q, k.label, k.usedByEmail, k.usedBy && proName(k.usedBy), k.id.slice(0, 8)));
+  return `<div class="card stack"><h3>Gerar chaves</h3>
+      <form class="stack" data-form="gen"><div class="grid2"><label class="f">Quem pagou <span class="hint">anotação sua (ex.: Maria — PIX 29/11)</span><input class="in" name="label" maxlength="80"></label>
+        <div class="grid2" style="gap:12px"><label class="f">Quantidade<input class="in" type="number" name="qty" min="1" max="50" value="1" required></label><label class="f">Validade (dias)<input class="in" type="number" name="days" min="1" max="366" value="30" required></label></div></div>
+        <button class="btn" type="submit" style="align-self:flex-start">Gerar chave</button></form>
+      <p class="small muted">A chave aparece <b>uma única vez</b>, logo após gerar. O sistema guarda só o código de verificação (hash); se você perder a chave, invalide e gere outra. A validade conta a partir da ativação.</p></div>
+    <div class="row between wrap"><div class="tabs" role="group">${Object.entries(F).map(([k, l]) => `<button data-action="filter" data-kind="fKey" data-v="${k}" aria-pressed="${A.fKey === k}">${l}</button>`).join("")}</div>
+      <input class="in" id="q" type="search" placeholder="Buscar por anotação, e-mail ou ID" style="max-width:340px" value="${esc(A.q)}"></div>
+    <div class="card tw">${list.length ? `<table><thead><tr><th>ID</th><th>Anotação</th><th>Status</th><th>Criada</th><th>Usada por</th><th></th></tr></thead><tbody>
+      ${list.map(k => `<tr><td class="mono small">#${esc(k.id.slice(0, 8))}</td><td>${esc(k.label) || '<span class="muted">—</span>'}<div class="muted small">${k.durationDays} dias</div></td>
+        <td><span class="chip ${KEY_CLS[k.status] || "off"}">${KEY_LABEL[k.status] || esc(k.status)}</span></td><td class="small">${fmtDT(tsMs(k.createdAt))}</td>
+        <td class="small">${k.usedBy ? `<b>${esc(proName(k.usedBy))}</b><div class="muted">${esc(k.usedByEmail || "")}</div><div class="muted">em ${fmtDT(tsMs(k.usedAt))}</div>` : '<span class="muted">—</span>'}</td>
+        <td>${k.status !== "revoked" ? `<button class="btn danger sm" data-action="revoke" data-id="${esc(k.id)}">Invalidar</button>` : ""}</td></tr>`).join("")}
+      </tbody></table>` : `<p class="muted center" style="padding:24px">Nenhuma chave.</p>`}</div>`;
+}
+
+/* ---------------- ações ---------------- */
+FRM.login = async f => { const d = new FormData(f); await signInWithEmailAndPassword(auth, d.get("email").trim(), d.get("password")); };
+
+FRM.gen = async f => {
+  const d = new FormData(f), qty = Number(d.get("qty")), days = Number(d.get("days")), label = String(d.get("label") || "").trim();
+  if (!Number.isInteger(qty) || qty < 1 || qty > 50) throw new AppError("Quantidade deve ser de 1 a 50.");
+  if (!Number.isInteger(days) || days < 1 || days > 366) throw new AppError("Validade deve ser de 1 a 366 dias.");
+  if (!globalThis.crypto?.subtle) throw new AppError("Abra esta página por https.");
+  const made = [], batch = writeBatch(db);
+  for (let i = 0; i < qty; i++) {
+    const body = genBody(), h = await keyHash(body);
+    batch.set(doc(db, "licenseKeys", h), { status: "available", durationDays: days, label, createdAt: serverTimestamp(), createdBy: A.user.uid });
+    made.push({ key: fmtKey(body), h });
+  }
+  await batch.commit();
+  f.reset();
+  const site = new URL("./", location.href).href;
+  const msg = k => `Pagamento confirmado, obrigado!\n\nSua chave de ativação da Nali:\n${k}\n\nComo usar: acesse ${site} e, ao criar sua conta (ou em "Assinatura", se você já tem conta), digite a chave. Ela vale ${days} dias a partir do momento em que você a ativa e só pode ser usada uma vez.`;
+  setModal(`<h3>${made.length === 1 ? "Chave gerada" : made.length + " chaves geradas"}</h3>
+    <p class="small muted" style="margin:6px 0 14px"><b>Copie agora.</b> Depois de fechar esta janela a chave não pode ser vista de novo.</p>
+    <div class="stack" style="gap:10px">${made.map(m => `<div class="stack" style="gap:6px"><div class="keybox"><span class="mono">${esc(m.key)}</span><button class="btn soft sm" data-action="copy" data-text="${esc(m.key)}">Copiar chave</button></div>
+      <button class="btn ghost sm" style="align-self:flex-start" data-action="copy" data-text="${esc(msg(m.key))}">Copiar mensagem pronta para a cliente</button></div>`).join("")}</div>
+    ${made.length > 1 ? `<button class="btn soft sm" style="margin-top:14px" data-action="copy" data-text="${esc(made.map(m => m.key).join("\n"))}">Copiar todas</button>` : ""}
+    <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-action="close">Já copiei</button></div>`);
+  await load();
+};
+
+ACT.revoke = el => {
+  const k = A.keys.find(x => x.id === el.dataset.id); if (!k) return;
+  setModal(`<h3>Invalidar chave #${esc(k.id.slice(0, 8))}?</h3>
+    <p class="muted" style="margin:8px 0 14px">${k.status === "used" ? `Esta chave já foi usada por <b>${esc(proName(k.usedBy))}</b>. Ao invalidar, os <b>${k.durationDays} dias</b> que ela concedeu serão descontados da assinatura dela (se isso zerar, a agenda é pausada).` : "A chave deixa de poder ser ativada."}</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-action="close">Voltar</button><button class="btn danger" data-action="revoke-ok" data-id="${esc(k.id)}">Invalidar</button></div>`);
+};
+ACT["revoke-ok"] = async el => {
+  const h = el.dataset.id;
+  await runTransaction(db, async tx => {
+    const kref = doc(db, "licenseKeys", h), k = await tx.get(kref);
+    if (!k.exists()) throw new AppError("Chave não encontrada.");
+    const kd = k.data(); if (kd.status === "revoked") throw new AppError("Esta chave já está invalidada.");
+    let sref = null, sd = null;
+    if (kd.status === "used" && kd.usedBy) { sref = doc(db, "subscriptions", kd.usedBy); const s = await tx.get(sref); sd = s.exists() ? s.data() : null; }
+    tx.update(kref, { status: "revoked", revokedAt: serverTimestamp() });
+    // só desconta se a chave faz parte do período atual da assinatura (usada em/depois do início dele)
+    if (sd && tsMs(kd.usedAt) >= tsMs(sd.baseAt)) tx.update(sref, { totalDays: Math.max(0, sd.totalDays - kd.durationDays), updatedAt: serverTimestamp() });
+  });
+  closeModal(); toast("Chave invalidada.", "ok"); await load();
+};
+
+ACT.extend = el => {
+  const uid = el.dataset.uid;
+  setModal(`<h3>Adicionar dias</h3><p class="muted small" style="margin:6px 0 12px">${esc(proName(uid))}. Se a assinatura estiver vigente, os dias são somados; se estiver vencida ou inexistente, passam a contar a partir de agora.</p>
+    <form class="stack" data-form="extend" data-uid="${esc(uid)}"><label class="f">Dias<input class="in" type="number" name="days" min="1" max="366" value="30" required></label>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-action="close">Cancelar</button><button class="btn" type="submit">Adicionar</button></div></form>`);
+};
+FRM.extend = async f => {
+  const uid = f.dataset.uid, days = Number(new FormData(f).get("days"));
+  if (!Number.isInteger(days) || days < 1 || days > 366) throw new AppError("Informe de 1 a 366 dias.");
+  await runTransaction(db, async tx => {
+    const sref = doc(db, "subscriptions", uid), s = await tx.get(sref), sd = s.exists() ? s.data() : null;
+    const live = sd && ["active", "expiring"].includes(subState(sd).state);
+    tx.set(sref, { baseAt: live ? sd.baseAt : serverTimestamp(), totalDays: live ? sd.totalDays + days : days, lastKeyHash: sd?.lastKeyHash || "manual", updatedAt: serverTimestamp() });
+  });
+  closeModal(); toast("Dias adicionados.", "ok"); await load();
+};
+ACT["end-sub"] = el => {
+  const uid = el.dataset.uid;
+  setModal(`<h3>Encerrar assinatura agora?</h3><p class="muted" style="margin:8px 0 14px">${esc(proName(uid))} perde o acesso à agenda imediatamente (os dados continuam guardados). Ela poderá reativar com uma nova chave.</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-action="close">Voltar</button><button class="btn danger" data-action="end-ok" data-uid="${esc(uid)}">Encerrar</button></div>`);
+};
+ACT["end-ok"] = async el => {
+  await runTransaction(db, async tx => {
+    const sref = doc(db, "subscriptions", el.dataset.uid), s = await tx.get(sref);
+    if (!s.exists()) throw new AppError("Assinatura não encontrada.");
+    tx.update(sref, { totalDays: 0, updatedAt: serverTimestamp() }); // vencimento = início do período (já passou)
+  });
+  closeModal(); toast("Assinatura encerrada.", "ok"); await load();
+};
+
+/* ---------------- início ---------------- */
+onAuthStateChanged(auth, async user => {
+  A.user = user; A.ready = true; A.admin = false; A.pros = []; A.keys = []; A.subs = new Map();
+  if (!user) return render();
+  render();
+  try {
+    const a = await getDoc(doc(db, "admins", user.uid));
+    A.admin = a.exists();
+    if (A.admin) await load(); else render();
+  } catch (e) { console.error(e); toast(errMsg(e), "error"); render(); }
+});
+</script>
+</body>
+</html>

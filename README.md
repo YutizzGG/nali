@@ -35,6 +35,88 @@ service cloud.firestore {
       return !(k in d) || (d[k] is string && d[k].size() >= mn && d[k].size() <= mx);
     }
 
+    // ---------- Assinatura (chaves de ativação) ----------
+    // Administradora: documento admins/{uid} criado À MÃO no console do Firebase.
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    // Assinatura vigente: subscriptions/{uid}.baseAt + totalDays dias > agora (relógio do SERVIDOR).
+    function subActive(pid) {
+      let p = /databases/$(database)/documents/subscriptions/$(pid);
+      return exists(p) && get(p).data.baseAt + duration.value(get(p).data.totalDays, 'd') > request.time;
+    }
+    // Configurações iniciais (serviços, horários) ficam liberadas durante o onboarding;
+    // depois que ele termina, só com assinatura vigente.
+    function setupOpen(pid) {
+      let pp = /databases/$(database)/documents/professionals/$(pid);
+      return subActive(pid) || !exists(pp) || get(pp).data.get('onboardingDone', false) != true;
+    }
+    function keyPath(h) { return /databases/$(database)/documents/licenseKeys/$(h); }
+
+    // Resgate: a gravação da assinatura só passa se, NO MESMO LOTE, uma chave "available"
+    // for marcada como usada por esta conta. Duas contas na mesma chave => a segunda falha.
+    //  - assinatura vigente: soma os dias da chave ao total (renovação antecipada);
+    //  - sem assinatura ou vencida: recomeça em "agora" (request.time) com os dias da chave.
+    function validRedeem(uid, d) {
+      let kp = keyPath(d.lastKeyHash);
+      return d.keys().hasOnly(['baseAt','totalDays','lastKeyHash','updatedAt'])
+        && d.lastKeyHash is string && d.lastKeyHash.size() == 64
+        && d.totalDays is int && d.totalDays >= 1 && d.totalDays <= 3660
+        && d.updatedAt == request.time
+        && get(kp).data.status == 'available'
+        && getAfter(kp).data.status == 'used'
+        && getAfter(kp).data.usedBy == uid
+        && getAfter(kp).data.usedAt == request.time
+        && (
+          ( resource != null
+            && resource.data.baseAt + duration.value(resource.data.totalDays, 'd') > request.time
+            && d.baseAt == resource.data.baseAt
+            && d.totalDays == resource.data.totalDays + get(kp).data.durationDays )
+          ||
+          ( !(resource != null
+              && resource.data.baseAt + duration.value(resource.data.totalDays, 'd') > request.time)
+            && d.baseAt == request.time
+            && d.totalDays == get(kp).data.durationDays )
+        );
+    }
+
+    // admins: a própria pessoa só consegue confirmar que é admin; ninguém escreve por aqui.
+    match /admins/{uid} {
+      allow get: if isOwner(uid);
+      allow list, write: if false;
+    }
+
+    // licenseKeys: id = SHA-256 da chave (a chave em si nunca é guardada).
+    match /licenseKeys/{h} {
+      allow get: if signedIn();   // só quem conhece a chave consegue montar o id
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['status','durationDays','label','createdAt','createdBy'])
+        && request.resource.data.status == 'available'
+        && request.resource.data.durationDays is int
+        && request.resource.data.durationDays >= 1 && request.resource.data.durationDays <= 366;
+      allow update: if isAdmin()
+        || ( signedIn()
+             && resource.data.status == 'available'
+             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','usedBy','usedByEmail','usedAt'])
+             && request.resource.data.status == 'used'
+             && request.resource.data.usedBy == request.auth.uid
+             && request.resource.data.usedByEmail is string
+             && request.resource.data.usedByEmail.lower() == request.auth.token.email.lower()
+             && request.resource.data.usedAt == request.time
+             && getAfter(/databases/$(database)/documents/subscriptions/$(request.auth.uid)).data.lastKeyHash == h );
+      allow delete: if isAdmin();
+    }
+
+    // subscriptions: leitura pública (a página pública precisa saber se a agenda está ativa;
+    // só tem datas e o hash da última chave).
+    match /subscriptions/{uid} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() || (isOwner(uid) && validRedeem(uid, request.resource.data));
+      allow delete: if isAdmin();
+    }
+
     // ---------- slugs: identificador público -> profissional ----------
     match /slugs/{slug} {
       allow get: if true;
@@ -49,9 +131,10 @@ service cloud.firestore {
 
     // ---------- professionals: perfil público da profissional ----------
     // O telefone aqui é o contato do negócio e é público por definição.
+    // Dados do perfil continuam editáveis mesmo com a assinatura vencida.
     match /professionals/{uid} {
       allow get: if true;
-      allow list: if false;
+      allow list: if isAdmin();
       allow create, update: if isOwner(uid)
         && request.resource.data.keys().hasOnly(['name','businessName','phone','description','slug','photo',
              'timezone','onboardingStep','onboardingDone','termsAcceptedAt','termsVersion','createdAt','updatedAt'])
@@ -68,6 +151,9 @@ service cloud.firestore {
             (request.resource.data.onboardingStep is int
              && request.resource.data.onboardingStep >= 1 && request.resource.data.onboardingStep <= 4))
         && (!('onboardingDone' in request.resource.data) || request.resource.data.onboardingDone is bool)
+        // onboarding concluído não pode ser "desfeito" (evitaria o bloqueio por assinatura)
+        && (resource == null || resource.data.get('onboardingDone', false) != true
+            || request.resource.data.get('onboardingDone', false) == true)
         && (!('slug' in request.resource.data) ||
             getAfter(/databases/$(database)/documents/slugs/$(request.resource.data.slug)).data.professionalId == uid);
       allow delete: if isOwner(uid); // exclusão da conta (LGPD)
@@ -84,10 +170,12 @@ service cloud.firestore {
     }
     match /services/{id} {
       allow get, list: if true;
-      allow create: if isOwner(request.resource.data.professionalId) && validService(request.resource.data);
+      allow create: if isOwner(request.resource.data.professionalId) && validService(request.resource.data)
+        && setupOpen(request.resource.data.professionalId);
       allow update: if isOwner(resource.data.professionalId)
         && request.resource.data.professionalId == resource.data.professionalId
-        && validService(request.resource.data);
+        && validService(request.resource.data)
+        && setupOpen(resource.data.professionalId);
       allow delete: if isOwner(resource.data.professionalId); // exclusão da conta (LGPD)
     }
 
@@ -102,7 +190,8 @@ service cloud.firestore {
         && request.resource.data.minNoticeHours is int
         && request.resource.data.minNoticeHours >= 0 && request.resource.data.minNoticeHours <= 720
         && request.resource.data.pendingExpiryHours is int
-        && request.resource.data.pendingExpiryHours >= 1 && request.resource.data.pendingExpiryHours <= 168;
+        && request.resource.data.pendingExpiryHours >= 1 && request.resource.data.pendingExpiryHours <= 168
+        && setupOpen(uid);
       allow delete: if isOwner(uid); // exclusão da conta (LGPD)
     }
 
@@ -123,11 +212,13 @@ service cloud.firestore {
     }
     match /slotLocks/{lockId} {
       allow get, list: if true;
-      allow create: if (signedIn() && isOwner(request.resource.data.professionalId))
+      allow create: if (signedIn() && isOwner(request.resource.data.professionalId)
+                        && subActive(request.resource.data.professionalId))
         || lockPublicOk(lockId, request.resource.data);
       // reaproveitar uma trava de solicitação pendente já expirada
       allow update: if (isOwner(resource.data.professionalId)
-          && request.resource.data.professionalId == resource.data.professionalId)
+          && request.resource.data.professionalId == resource.data.professionalId
+          && subActive(resource.data.professionalId))
         || (resource.data.expiresAt < request.time && lockPublicOk(lockId, request.resource.data));
       allow delete: if isOwner(resource.data.professionalId);
     }
@@ -143,6 +234,8 @@ service cloud.firestore {
              'startMin','customerName','customerPhone','status','statusToken','createdAt','expiresAt'])
         && d.status == 'pending'
         && d.createdAt == request.time
+        // agenda desativada (assinatura vencida ou inexistente) não recebe solicitações
+        && subActive(d.professionalId)
         && svc.professionalId == d.professionalId && svc.active == true
         && d.serviceName == svc.name && d.servicePrice == svc.price && d.durationMin == svc.durationMin
         && d.customerName is string && d.customerName.size() >= 2 && d.customerName.size() <= 80
@@ -164,6 +257,10 @@ service cloud.firestore {
         && request.resource.data.professionalId == resource.data.professionalId
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['status','expiresAt','confirmedAt','customerId','updatedAt','customerName','customerPhone'])
+        // assinatura vencida: só a anonimização a pedido da cliente (LGPD) continua permitida
+        && (subActive(resource.data.professionalId)
+            || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['customerName','customerPhone','updatedAt'])
+                && request.resource.data.diff(resource.data).affectedKeys().hasAny(['customerName','customerPhone'])))
         // anonimização a pedido da cliente (LGPD): só aceita os valores neutros
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['customerName','customerPhone'])
             || (request.resource.data.customerName == 'Cliente removida' && request.resource.data.customerPhone == '0000000000'))
@@ -184,6 +281,7 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.professionalId
              == request.resource.data.professionalId;
       allow update: if isOwner(resource.data.professionalId)
+        && subActive(resource.data.professionalId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']);
       allow delete: if isOwner(resource.data.professionalId); // exclusão da conta (LGPD)
     }
@@ -194,10 +292,12 @@ service cloud.firestore {
       allow get: if signedIn() && id.matches('^' + request.auth.uid + '_[0-9]{10,15}$');
       allow list: if signedIn() && resource.data.professionalId == request.auth.uid;
       allow create: if signedIn()
+        && subActive(request.auth.uid)
         && request.resource.data.professionalId == request.auth.uid
         && id.matches('^' + request.auth.uid + '_[0-9]{10,15}$')
         && request.resource.data.keys().hasOnly(['professionalId','name','phone','firstBookingDate','createdAt']);
       allow update: if isOwner(resource.data.professionalId)
+        && subActive(resource.data.professionalId)
         && request.resource.data.professionalId == resource.data.professionalId;
       allow delete: if isOwner(resource.data.professionalId); // exclusão de dados da cliente / da conta (LGPD)
     }
@@ -205,7 +305,8 @@ service cloud.firestore {
     // ---------- blockedSlots: privado da profissional ----------
     match /blockedSlots/{id} {
       allow read: if signedIn() && resource.data.professionalId == request.auth.uid;
-      allow create: if isOwner(request.resource.data.professionalId);
+      allow create: if isOwner(request.resource.data.professionalId)
+        && subActive(request.resource.data.professionalId);
       allow delete: if isOwner(resource.data.professionalId);
       allow update: if false;
     }
@@ -215,6 +316,12 @@ service cloud.firestore {
 }
 ```
 
+### Coleções de assinatura (chaves de ativação)
+- **`licenseKeys`** — uma chave por documento; o id é o SHA-256 da chave (a chave em si nunca é guardada).
+- **`subscriptions`** — uma por profissional (`baseAt` + `totalDays` = vencimento).
+- **`admins`** — quem é administradora (criado à mão no console).
+Veja a seção 2.1.
+
 ### Por que existem coleções além das 6 pedidas?
 - **`slugs`** — garante que o identificador público seja único (transação) e permite achar a profissional sem listar todas.
 - **`slotLocks`** — travas de 15 min por horário. É o mecanismo que impede reservas sobrepostas e permite à página pública saber o que está ocupado **sem ler `bookings`** (que contém nome e telefone).
@@ -222,10 +329,43 @@ service cloud.firestore {
 
 ---
 
+## 2.1 Assinaturas por chave de ativação (pagamento manual via PIX)
+
+**Fluxo:** a profissional te chama (WhatsApp/e-mail) → paga o PIX direto para você → você abre `admin.html`, gera uma chave e envia a ela → ela digita a chave no cadastro (campo opcional) ou em **Assinatura** no painel.
+
+**Regras de negócio implementadas**
+- Chave única, de uso único, vinculada a **uma** conta: o resgate é uma transação que marca a chave como `used` e grava a assinatura **no mesmo lote**; as regras do Firestore só aceitam as duas gravações juntas e só se a chave estava `available`. Duas contas na mesma chave: a segunda é recusada.
+- Validade: **30 dias contados da ativação**, pelo relógio do **servidor** (mudar a hora do celular não adianta). O vencimento é `baseAt + totalDays`.
+- Renovação antecipada: se a assinatura ainda está vigente, os dias da nova chave **são somados** ao vencimento. Se venceu (ou nunca existiu), a contagem recomeça na ativação.
+- Assinatura vencida ou inexistente → **somente leitura**: a profissional consulta agenda, clientes e histórico, mas não aceita/recusa/cancela, não bloqueia horários, não edita serviços/horários, e a página pública mostra "Agenda indisponível" (e as regras recusam novas solicitações). **Nada é apagado.** Continuam permitidos: editar dados do perfil, baixar os dados, excluir a conta (LGPD) e anonimizar dados de uma cliente.
+- Durante o onboarding (antes de concluir a etapa 4) ela pode cadastrar serviços e horários mesmo sem chave. Depois de concluído, só com assinatura vigente.
+- Chave: 16 caracteres de um alfabeto de 32 símbolos (sem 0/O/1/I), gerados com `crypto.getRandomValues` (80 bits), no formato `NALI-XXXX-XXXX-XXXX-XXXX`. Só o hash fica no banco, então **a chave aparece uma única vez** na tela de geração. Perdeu? Invalide e gere outra.
+
+**Configurar o painel administrativo (uma vez)**
+1. Publique as regras novas (seção 2) e faça o deploy (inclui `admin.html`).
+2. Abra `https://SEU-DOMINIO/admin.html` e entre com o e-mail/senha da **sua conta Nali** (crie uma conta normal no app antes, se ainda não tiver).
+3. A tela mostrará "Sem permissão" e o seu **UID**. No Console do Firebase › Firestore, crie a coleção **`admins`** com um documento cujo **ID é esse UID** (um campo qualquer, ex.: `ativo = true`).
+4. Recarregue `admin.html`. Ative a verificação em duas etapas na conta Google/e-mail usada nesse login.
+
+**O que o painel faz:** gerar chaves (1 a 50, validade configurável, com anotação de quem pagou e mensagem pronta para copiar); listar/filtrar/buscar chaves por status; invalidar (se a chave já foi usada, os dias dela são descontados da assinatura); ver assinantes vigentes, vencendo (≤ 7 dias), vencidas e sem assinatura; adicionar dias manualmente ou encerrar uma assinatura.
+
+**Contas que já existem:** sem `subscriptions` ficam em modo somente leitura. Para dar cortesia, use **+ dias** no painel.
+
+**Limitações conhecidas**
+- Sem Cloud Functions, o resgate e o bloqueio dependem só das regras do Firestore. Teste-as no Rules Playground/emulador antes de abrir ao público (lista na seção 6).
+- O e-mail do assinante só aparece no painel depois da 1ª chave resgatada (vem do registro da chave). Antes disso, use nome/telefone.
+- O registro da chave (hash, e-mail, datas) permanece após a exclusão da conta; isso consta na política de privacidade.
+- "1 mês" = 30 dias (as regras não calculam meses de calendário).
+- As regras fazem leituras extras (assinatura) em cada gravação. O limite do Firestore é 20 consultas a outros documentos por lote; confira no teste de concorrência com um serviço de 180 min.
+- Se a assinatura vencer com solicitações pendentes, elas não podem ser aceitas/recusadas até renovar (a profissional ainda vê os dados e a cliente vê o status).
+- Antes de vender: defina regras de cancelamento/reembolso nos Termos (ver CONFORMIDADE.md).
+
+---
+
 ## 3. Publicar na Vercel (ou GitHub Pages)
 
 **Vercel (sem build):**
-1. Crie um repositório no GitHub com `index.html`, `firebase-config.js`, `firestore.rules`, `manifest.webmanifest`, `sw.js`, `vercel.json`, `favicon.ico` e a pasta `icons/` na raiz.
+1. Crie um repositório no GitHub com `index.html`, `admin.html`, `firebase-config.js`, `firestore.rules`, `manifest.webmanifest`, `sw.js`, `vercel.json`, `favicon.ico` e a pasta `icons/` na raiz.
 2. Em https://vercel.com → **Add New → Project** → importe o repositório.
 3. *Framework Preset*: **Other**. Deixe *Build Command* e *Output Directory* vazios → **Deploy**.
 4. Adicione o domínio gerado (`seu-projeto.vercel.app`) em **Firebase → Authentication → Domínios autorizados**.
@@ -313,6 +453,18 @@ Sem servidor próprio (Cloud Functions), há limites que **não podem ser elimin
 - [ ] Usuário anônimo não consegue ler `bookings` nem listar `bookingStatus`.
 - [ ] Usuário anônimo não consegue criar booking com status diferente de `pending` nem alterar preço/nome do serviço.
 - [ ] Criar trava duplicada (não expirada) é negado.
+
+**Assinatura (Rules Playground ou duas contas)**
+- [ ] Conta nova sem chave: conclui o onboarding, entra no painel em modo somente leitura com banner "Ative sua assinatura"; aceitar/recusar, bloquear horário e editar serviços abrem a tela de ativação.
+- [ ] Página pública de uma profissional sem assinatura mostra "Agenda indisponível"; criar `bookings` (aba anônima / Playground) é negado.
+- [ ] Gerar chave no admin → ativar na conta A: assinatura criada, vencimento = ativação + 30 dias; a chave aparece como "Usada".
+- [ ] Mesma chave na conta B (inclusive em duas abas ao mesmo tempo): só uma consegue; a outra recebe "já foi utilizada".
+- [ ] Chave inexistente, mal digitada ou invalidada: mensagem clara, nada é gravado.
+- [ ] Renovação antecipada: ativar 2ª chave com assinatura vigente soma 30 dias ao vencimento atual (não reinicia).
+- [ ] Vencida (no admin: "Encerrar"): painel somente leitura, dados intactos, página pública pausada; ativar nova chave libera tudo de novo, sem perder nada.
+- [ ] Segurança: usuária comum **não** consegue gravar `subscriptions` sem consumir chave no mesmo lote, nem escolher o `baseAt`/`totalDays`; não lista `licenseKeys`/`subscriptions`/`professionals`; não escreve em `admins`; não desfaz `onboardingDone`.
+- [ ] Conta sem documento em `admins` abre `admin.html` e vê "Sem permissão"; com o documento, vê o painel.
+- [ ] Criar reserva pública com um serviço de 180 min (12 travas) funciona (limite de consultas por lote).
 
 **Layout**
 - [ ] Desktop: barra lateral. Mobile (<900px): menu inferior com "Mais".
