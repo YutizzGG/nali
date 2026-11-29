@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Política de Privacidade — Nali</title><meta name="description" content="Como a Nali trata dados pessoais, conforme a LGPD."><meta name="robots" content="index,follow">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#633D45;--ink-d:#3F2530;--bg:#FFF8FA;--line:#F3E3E8;--gray:#6B5660}
+@media (prefers-color-scheme:dark){:root{color-scheme:light}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink-d);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;text-decoration:none}.skip:focus{top:12px}
+header,main,footer{max-width:760px;margin:0 auto;padding:0 20px}
+header{padding-top:24px;padding-bottom:8px}
+header a{color:var(--ink);font-weight:700;text-decoration:none;font-size:20px;letter-spacing:-.01em}
+h1{font-size:32px;line-height:1.2;margin:18px 0 4px;color:var(--ink-d)}
+h2{font-size:21px;margin:34px 0 8px;color:var(--ink-d)}
+p,li{margin:8px 0}ul{padding-left:22px}
+a{color:var(--ink);text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:3px}
+.meta{color:var(--gray);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border:1px solid #D8C3CA;padding:9px 11px;text-align:left;vertical-align:top}th{background:#FBEBF0}
+.todo{background:#FFF3C4;color:#3a2a00;padding:0 4px;border-radius:4px}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:16px 0}
+footer{padding-top:30px;padding-bottom:50px;color:var(--gray);font-size:14px}
+</style></head><body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header><a href="./" aria-label="Nali, voltar ao início">nali</a></header>
+<main id="conteudo">
+<h1>Política de Privacidade</h1>
+<p class="meta">Versão de 29/11/2026. Vale para o site e o aplicativo Nali.</p>
+<div class="box"><p><b>Resumo:</b> a Nali é uma ferramenta de agendamento para nail designers e manicures. Coletamos só o necessário para a agenda funcionar, não vendemos dados, não usamos rastreadores de publicidade nem ferramentas de análise de visitas, e você pode pedir cópia ou exclusão dos seus dados a qualquer momento.</p></div>
+
+<h2>1. Quem é quem</h2>
+<p><b>Nali</b> (<mark class="todo">[RAZÃO SOCIAL]</mark>, CNPJ <mark class="todo">[CNPJ]</mark>, <mark class="todo">[ENDEREÇO COMPLETO]</mark>) é a <b>controladora</b> dos dados das <b>profissionais</b> que criam conta.</p>
+<p>Quanto aos dados das <b>clientes</b> que pedem horário, a <b>profissional</b> é a controladora (ela decide por que e como usa esses dados) e a Nali atua como <b>operadora</b>, tratando os dados apenas para fornecer a ferramenta, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, “LGPD”).</p>
+<p>Contato sobre privacidade (canal do titular e encarregado): <mark class="todo">[E-MAIL DE PRIVACIDADE]</mark>.</p>
+
+<h2>2. Quais dados tratamos e para quê</h2>
+<table>
+<tr><th>Quem</th><th>Dados</th><th>Finalidade</th><th>Base legal (art. 7º, LGPD)</th></tr>
+<tr><td>Profissional</td><td>Nome, e-mail, senha (guardada de forma protegida pelo Firebase Authentication, nunca vemos a senha), nome do espaço, telefone de contato, descrição, foto de perfil (opcional), endereço público da página, serviços, preços, horários e bloqueios.</td><td>Criar e manter a conta, exibir a página pública, gerenciar a agenda.</td><td>Execução de contrato (V). Aceite dos Termos e desta Política: data e versão ficam registradas.</td></tr>
+<tr><td>Profissional</td><td>Registro do aceite (data e versão dos Termos).</td><td>Comprovar o aceite.</td><td>Exercício regular de direitos (VI).</td></tr>
+<tr><td>Cliente</td><td>Nome e telefone (com DDD), serviço, data e horário escolhidos, status da solicitação.</td><td>Permitir que a profissional confirme, recuse ou combine o atendimento e entre em contato.</td><td>Execução de procedimentos preliminares a contrato, a pedido da cliente (V).</td></tr>
+<tr><td>Todos</td><td>Dados técnicos básicos (endereço IP, navegador, data e hora) tratados pelos provedores de hospedagem e de nuvem.</td><td>Entregar o serviço, segurança e prevenção a abuso.</td><td>Legítimo interesse (IX) e obrigação legal de guarda de registros de acesso (Marco Civil da Internet, art. 15).</td></tr>
+</table>
+<p><b>O que não coletamos:</b> CPF, endereço da cliente, e-mail da cliente, dados de pagamento, localização, dados sensíveis (saúde, biometria etc.). Não há venda de dados, publicidade comportamental nem perfilamento.</p>
+
+<h2>3. Cookies e armazenamento no aparelho</h2>
+<p>A Nali <b>não usa cookies de análise, publicidade ou rastreamento</b>. Usamos apenas o armazenamento do navegador estritamente necessário ao funcionamento, por isso não exibimos faixa de consentimento:</p>
+<ul>
+<li><b>Sessão de login</b> (Firebase Authentication, armazenamento local/IndexedDB): mantém a profissional conectada.</li>
+<li><b>Links das suas solicitações</b> (<code>nali_…</code>, no aparelho da cliente): lista os códigos das últimas solicitações para você consultar o status. Fica só no seu aparelho.</li>
+<li><b>Preferência</b> (<code>nali-install-dismissed</code>): lembra que você dispensou o convite para instalar o app.</li>
+<li><b>Cache do aplicativo</b> (service worker): arquivos do app para abrir mais rápido e funcionar com conexão ruim.</li>
+</ul>
+<p>Você pode apagar tudo isso nas configurações do navegador. Se um dia usarmos ferramentas de análise ou rastreamento, pediremos seu consentimento antes e atualizaremos esta página.</p>
+
+<h2>4. Com quem os dados são compartilhados (operadores e integrações)</h2>
+<ul>
+<li><b>Google Firebase</b> (Authentication e Cloud Firestore): armazenamento do banco de dados e do login. Os dados do banco ficam na região configurada pela Nali (<mark class="todo">[CONFIRMAR REGIÃO, ex.: São Paulo — southamerica-east1]</mark>).</li>
+<li><b>Google Fonts</b>: as fontes do site são carregadas dos servidores do Google, que recebem o endereço IP de quem acessa a página.</li>
+<li><b>Vercel</b> (hospedagem): entrega as páginas e pode registrar IP e dados técnicos de acesso.</li>
+<li>A <b>profissional</b> escolhida pela cliente recebe o nome e o telefone informados.</li>
+<li>Autoridades, quando houver ordem legal.</li>
+</ul>
+<p><b>Transferência internacional:</b> esses provedores podem processar dados fora do Brasil (por exemplo, nos Estados Unidos), com base em cláusulas contratuais padrão e nas garantias oferecidas por eles (LGPD, art. 33).</p>
+
+<h2>5. Por quanto tempo guardamos</h2>
+<ul>
+<li><b>Conta da profissional:</b> enquanto a conta existir. Ao excluir a conta, apagamos perfil, serviços, horários, agendamentos, clientes e bloqueios.</li>
+<li><b>Dados da cliente:</b> enquanto a profissional mantiver o cadastro e o histórico. A profissional pode excluí-los a qualquer momento, inclusive a seu pedido.</li>
+<li><b>Solicitações pendentes</b> não respondidas expiram automaticamente e liberam o horário.</li>
+<li><b>Registros de acesso</b> pelos provedores: pelo prazo legal (6 meses, Marco Civil da Internet) ou o definido por eles.</li>
+<li>Cópias de segurança dos provedores podem levar algum tempo para ser eliminadas.</li>
+</ul>
+
+<h2>6. Seus direitos (LGPD, art. 18)</h2>
+<p>Você pode pedir: confirmação de que tratamos seus dados; acesso; correção; anonimização, bloqueio ou eliminação; portabilidade; informação sobre compartilhamento; e revogação do consentimento, quando for a base legal.</p>
+<p><b>Se você é profissional:</b> no app, em <i>Configurações › Privacidade e dados</i>, você pode <b>baixar uma cópia</b> dos seus dados e <b>excluir a conta e todos os dados</b> por conta própria. Em <i>Clientes</i>, você exclui os dados de uma cliente a pedido dela.</p>
+<p><b>Se você é cliente:</b> seus dados estão com a profissional que você escolheu. Peça a ela (o telefone dela aparece na página de status da sua solicitação) e ela poderá corrigir ou excluir. Se preferir, escreva para <mark class="todo">[E-MAIL DE PRIVACIDADE]</mark> e encaminharemos o pedido.</p>
+<p>Respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD) em <a href="https://www.gov.br/anpd" rel="noopener">gov.br/anpd</a>.</p>
+
+<h2>7. Responsabilidades da profissional</h2>
+<p>Como controladora dos dados das clientes, a profissional deve usá-los só para o atendimento combinado, não enviar publicidade sem o consentimento da cliente, não compartilhá-los sem necessidade e atender aos pedidos da cliente. Isso também consta nos Termos de Uso.</p>
+
+<h2>8. Segurança</h2>
+<p>Usamos conexão criptografada (HTTPS), autenticação do Firebase e regras de acesso que permitem que só a profissional leia os dados pessoais das suas clientes. Nenhum sistema é totalmente imune; em caso de incidente que possa causar risco ou dano relevante, comunicaremos os afetados e a ANPD, nos termos da LGPD.</p>
+
+<h2>9. Crianças e adolescentes</h2>
+<p>A Nali não é destinada a menores de 18 anos para criar conta. A cliente menor de idade deve ser representada por responsável legal ao pedir um horário.</p>
+
+<h2>10. Alterações</h2>
+<p>Podemos atualizar esta Política. A data da versão fica no topo; mudanças relevantes serão avisadas no app.</p>
+
+</main>
+<footer><p>Veja também: <a href="termos.html">Termos de Uso</a> · <a href="./">Voltar à Nali</a></p></footer>
+</body></html>

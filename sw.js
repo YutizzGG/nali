@@ -3,13 +3,15 @@
    - HTML e JS do próprio site: rede primeiro, cache como reserva (deploys chegam na hora).
    - SDK do Firebase e fontes: cache. Firestore/Auth (APIs) NUNCA passam pelo cache.
    Para forçar a renovação de todo o cache, aumente VERSION. */
-const VERSION = 'nali-v3';
+const VERSION = 'nali-v4';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 
 const SHELL_FILES = [
   './',
   './index.html',
+  './privacidade.html',
+  './termos.html',
   './firebase-config.js',
   './manifest.webmanifest',
   './favicon.ico',

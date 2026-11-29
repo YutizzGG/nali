@@ -49,8 +49,8 @@
   --ink:#633D45; --ink-d:#3F2530; --rose:#D591A1; --blush:#FDDFE6; --petal:#FBEBF0; --paper:#FFF8FA;
   /* nomes antigos (usados no JS) apontando para a nova paleta */
   --pink-l:var(--petal); --pink:#EBB9C6; --pink-d:var(--ink); --pink-dd:#4A2C35;
-  --bg:var(--paper); --white:#FFFFFF; --text:var(--ink-d); --gray:#85707A; --line:#F3E3E8;
-  --ok:#2F7D5B; --ok-bg:#E4F3EC; --warn:#8A5A12; --warn-bg:#FBF0DA; --bad:#B13A52; --bad-bg:#FBE4E9;
+  --bg:var(--paper); --white:#FFFFFF; --text:var(--ink-d); --gray:#6B5660; --line:#F3E3E8;
+  --ok:#276B4D; --ok-bg:#E4F3EC; --warn:#8A5A12; --warn-bg:#FBF0DA; --bad:#B13A52; --bad-bg:#FBE4E9;
   --r:20px; --r-sm:14px; --shadow:0 1px 2px rgba(99,61,69,.05),0 12px 32px -16px rgba(99,61,69,.22);
   --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --display:Outfit,"Avenir Next",Avenir,"Century Gothic",Inter,system-ui,sans-serif;
@@ -91,7 +91,7 @@ svg.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;str
 /* Formulários */
 label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--ink)}
 label.f .hint{font-weight:400;color:var(--gray)}
-.in{width:100%;border:1.5px solid #EBD3DB;border-radius:var(--r-sm);padding:11px 14px;background:#fff;min-height:46px;transition:border .15s,box-shadow .15s}
+.in{width:100%;border:1.5px solid #A88995;border-radius:var(--r-sm);padding:11px 14px;background:#fff;min-height:46px;transition:border .15s,box-shadow .15s}
 .in:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 4px rgba(213,145,161,.28)}
 textarea.in{min-height:84px;resize:vertical}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -173,6 +173,12 @@ textarea.in{min-height:84px;resize:vertical}
 .shortcuts a.btn svg{width:22px;height:22px}
 
 /* Agenda */
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:100;text-decoration:none;font-weight:600}
+.skip:focus{top:12px}
+.legal{font-size:13px;color:var(--gray);display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center}
+.legal a{color:var(--ink)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4}
+.check input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--ink)}
 .ag-foot{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:center}
 .ag-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .tl{display:flex;flex-direction:column;gap:10px}
@@ -182,7 +188,7 @@ textarea.in{min-height:84px;resize:vertical}
 .ev.pending{background:#FFFBF1;border-color:#F3E4BE;border-left-color:#D79A2B}
 .ev.confirmed{background:#F6FBF8;border-color:#D5EADF;border-left-color:#3E9370}
 .ev.completed{background:#F8F7FD;border-color:#E3E0F4;border-left-color:#7A74C9}
-.ev.cancelled{background:#F8F4F6;border-left-color:#C9BCC2;opacity:.75}
+.ev.cancelled{background:#F8F4F6;border-left-color:#C9BCC2}
 .ev.block{background:repeating-linear-gradient(45deg,#f6eef1,#f6eef1 8px,#fcf8fa 8px,#fcf8fa 16px);cursor:default}
 .ev .row.between{align-items:flex-start;flex-wrap:nowrap;gap:8px}
 .ev .chip{flex:none}
@@ -244,13 +250,13 @@ textarea.in{min-height:84px;resize:vertical}
 .svc b{font-family:var(--display);font-weight:500;font-size:17px}
 .pub-foot{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--gray);font-size:13px}
 .days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
-.day{flex:none;width:56px;border:1.5px solid #EBD3DB;background:#fff;border-radius:18px;padding:9px 0;text-align:center;cursor:pointer;scroll-snap-align:start}
+.day{flex:none;width:56px;border:1.5px solid #A88995;background:#fff;border-radius:18px;padding:9px 0;text-align:center;cursor:pointer;scroll-snap-align:start}
 .day small{display:block;color:var(--gray);font-size:12px}
 .day b{font-family:var(--display);font-weight:500;font-size:19px}
 .day[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)} .day[aria-pressed=true] small{color:#F3D3DC}
 .day:disabled{opacity:.35;cursor:not-allowed}
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
-.time{border:1.5px solid #EBD3DB;background:#fff;border-radius:999px;padding:10px 0;font-family:var(--display);font-weight:500;font-size:16px;cursor:pointer}
+.time{border:1.5px solid #A88995;background:#fff;border-radius:999px;padding:10px 0;font-family:var(--display);font-weight:500;font-size:16px;cursor:pointer}
 .time:hover{background:var(--petal)} .time[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .phone-frame{border:8px solid var(--ink-d);border-radius:34px;max-width:340px;margin:0 auto;overflow:hidden;background:var(--bg)}
 .phone-frame .pub{padding:14px 12px 20px;gap:12px;pointer-events:none}
@@ -259,8 +265,8 @@ textarea.in{min-height:84px;resize:vertical}
 </style>
 </head>
 <body>
-<div id="app" aria-live="polite"></div>
-<div id="modal" role="dialog" aria-modal="true"></div>
+<div id="app"></div>
+<div id="modal" aria-hidden="true"></div>
 <div id="toasts" aria-live="assertive"></div>
 
 <script type="module">
@@ -294,9 +300,10 @@ textarea.in{min-height:84px;resize:vertical}
 import { firebaseConfig as FIREBASE_CONFIG } from "./firebase-config.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signOut, sendPasswordResetEmail, setPersistence, browserLocalPersistence }
+  signOut, sendPasswordResetEmail, setPersistence, browserLocalPersistence,
+  deleteUser, reauthenticateWithCredential, EmailAuthProvider }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs,
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs,
   onSnapshot, writeBatch, runTransaction, serverTimestamp, Timestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -365,6 +372,8 @@ const LOGO_TEXT = "M922.3,511.0 921.3,512.0 921.3,726.7 922.0,727.7 955.0,727.7 
 const LOGO_STAR = "M1008.3,377.0 1007.7,387.3 1007.0,390.3 1007.0,394.0 1004.0,409.7 1000.7,419.0 998.3,424.0 997.7,424.7 997.7,425.3 994.7,430.0 991.7,433.7 986.0,439.3 981.3,443.0 970.3,449.0 961.0,452.0 959.7,452.0 957.3,453.0 956.0,453.0 953.0,454.0 940.7,455.3 955.0,457.0 956.7,457.7 960.0,458.0 968.3,460.7 970.0,461.7 974.0,463.0 979.3,466.0 985.3,470.3 990.0,474.7 994.0,479.7 998.7,487.0 1004.0,500.3 1005.0,504.0 1005.0,505.7 1006.0,509.7 1006.0,512.0 1007.0,516.0 1007.0,519.7 1007.3,520.0 1007.7,528.0 1008.0,528.3 1008.3,533.0 1008.7,528.3 1009.0,528.0 1009.0,521.7 1009.7,518.3 1009.7,515.0 1010.3,513.3 1010.7,509.3 1011.3,507.7 1011.7,504.3 1012.3,503.0 1012.7,500.3 1014.7,494.7 1019.7,484.0 1025.0,476.7 1033.0,469.0 1038.3,465.3 1042.0,463.7 1042.7,463.0 1056.7,458.0 1060.0,457.7 1061.7,457.0 1066.0,456.7 1068.0,456.0 1075.3,455.3 1058.7,453.0 1057.3,452.3 1051.7,451.0 1044.7,448.0 1039.3,445.0 1038.7,445.0 1032.7,441.0 1022.7,431.0 1020.0,427.0 1017.3,421.3 1016.7,420.7 1014.7,416.0 1014.7,415.0 1013.0,410.3 1010.0,396.3Z";
 const LOGO = (h = 30) => `<span class="logo" role="img" aria-label="Nali"><svg viewBox="245 374 836 362" height="${h}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${LOGO_TEXT}"/><path fill="#D591A1" d="${LOGO_STAR}"/></svg></span>`;
 const STAR = () => `<svg class="hero-star" viewBox="939 375 139 160" aria-hidden="true"><path d="${LOGO_STAR}"/></svg>`;
+const LEGAL_V = "2026-11-29";
+const legalLinks = () => `<a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a>`;
 const avatarInner = pro => { const ph = pro?.photo; return typeof ph === "string" && ph.startsWith("data:image/jpeg;base64,") ? `<img src="${esc(ph)}" alt="">` : esc((pro?.businessName || pro?.name || "N").charAt(0).toUpperCase()); };
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ""}</svg>`;
 
@@ -390,8 +399,32 @@ function toast(msg, kind = "") {
   $("#toasts").appendChild(t); setTimeout(() => t.remove(), 4200);
 }
 const modalEl = () => $("#modal");
-function setModal(html) { const m = modalEl(); m.innerHTML = `<div class="sheet">${html}</div>`; m.classList.add("open"); const f = m.querySelector("input,select,textarea"); }
-function closeModal() { const m = modalEl(); m.classList.remove("open"); m.innerHTML = ""; }
+let modalReturnFocus = null;
+const FOCUSABLE = 'a[href],button:not([disabled]):not([hidden]),input:not([disabled]):not([hidden]),select,textarea,[tabindex]:not([tabindex="-1"])';
+function setModal(html) {
+  const m = modalEl(), wasOpen = m.classList.contains("open");
+  if (!wasOpen) modalReturnFocus = document.activeElement;
+  m.innerHTML = `<div class="sheet">${html}</div>`; m.classList.add("open");
+  m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.removeAttribute("aria-hidden");
+  const h = m.querySelector("h3"); if (h) { h.id = "modal-title"; m.setAttribute("aria-labelledby", "modal-title"); }
+  if (!wasOpen || !m.contains(document.activeElement)) { const f = m.querySelector("input:not([type=hidden]),select,textarea") || m.querySelector("button,a[href]"); if (f) f.focus({ preventScroll: true }); }
+}
+function closeModal() {
+  const m = modalEl(); m.classList.remove("open"); m.innerHTML = ""; m.setAttribute("aria-hidden", "true"); m.removeAttribute("role"); m.removeAttribute("aria-modal");
+  if (modalReturnFocus && modalReturnFocus.isConnected) modalReturnFocus.focus({ preventScroll: true }); modalReturnFocus = null;
+}
+// Tab fica preso dentro do diálogo; Enter/Espaço ativam elementos com role="button" que não são <button>
+document.addEventListener("keydown", e => {
+  const m = modalEl();
+  if (e.key === "Tab" && m.classList.contains("open")) {
+    const els = [...m.querySelectorAll(FOCUSABLE)].filter(x => x.offsetParent !== null); if (!els.length) return;
+    const first = els[0], last = els[els.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !m.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !m.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+  }
+  const t = e.target;
+  if ((e.key === "Enter" || e.key === " ") && t.getAttribute && t.getAttribute("role") === "button" && !/^(BUTTON|A|INPUT)$/.test(t.tagName)) { e.preventDefault(); t.click(); }
+});
 modalEl().addEventListener("click", e => { if (e.target === modalEl()) closeModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 function confirmDialog(title, text, okLabel = "Confirmar", danger = false) {
@@ -612,19 +645,22 @@ function renderAuth() {
         ${m === "signup" ? `<label class="f">Seu nome<input class="in" name="name" required minlength="2" maxlength="80" autocomplete="name"></label>` : ""}
         <label class="f">E-mail<input class="in" type="email" name="email" required autocomplete="email" inputmode="email"></label>
         ${m !== "reset" ? `<label class="f">Senha<input class="in" type="password" name="password" required minlength="6" autocomplete="${m === "login" ? "current-password" : "new-password"}"></label>` : ""}
+        ${m === "signup" ? `<label class="check"><input type="checkbox" name="terms" required><span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>` : ""}
         <button class="btn block" type="submit">${m === "reset" ? "Enviar link" : titles[m]}</button>
       </form>
       <div class="small center stack" style="gap:6px">
         ${m === "login" ? `<a href="#" data-action="auth-mode" data-mode="reset">Esqueci minha senha</a><span class="muted">Ainda não tem conta? <a href="#" data-action="auth-mode" data-mode="signup">Cadastre-se</a></span>` : `<a href="#" data-action="auth-mode" data-mode="login">Voltar para entrar</a>`}
       </div>
+      <div class="legal">${legalLinks()}</div>
     </div></div></div>`;
 }
 A["auth-mode"] = el => { S.authMode = el.dataset.mode; renderAuth(); };
 F["auth-login"] = async f => { const d = new FormData(f); await signInWithEmailAndPassword(auth, d.get("email").trim(), d.get("password")); };
 F["auth-signup"] = async f => {
   const d = new FormData(f), name = d.get("name").trim(); S.pendingName = name;
+  if (!d.get("terms")) throw new AppError("Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.");
   const cred = await createUserWithEmailAndPassword(auth, d.get("email").trim(), d.get("password"));
-  await setDoc(ref("professionals", cred.user.uid), { name, timezone: localTz(), onboardingStep: 1, onboardingDone: false, createdAt: serverTimestamp() }, { merge: true });
+  await setDoc(ref("professionals", cred.user.uid), { name, timezone: localTz(), onboardingStep: 1, onboardingDone: false, termsAcceptedAt: serverTimestamp(), termsVersion: LEGAL_V, createdAt: serverTimestamp() }, { merge: true });
   if (S.pro) { S.pro.name = S.pro.name || name; }
 };
 F["auth-reset"] = async f => { await sendPasswordResetEmail(auth, new FormData(f).get("email").trim()); toast("Se o e-mail existir, você receberá o link em instantes.", "ok"); S.authMode = "login"; renderAuth(); };
@@ -820,13 +856,14 @@ const activeServices = () => S.services.filter(s => s.active !== false);
 const NAV = [["home", "Início", "home"], ["agenda", "Agenda", "calendar"], ["requests", "Solicitações", "inbox"], ["services", "Serviços", "sparkle"], ["clients", "Clientes", "users"], ["space", "Meu espaço", "store"], ["settings", "Configurações", "settings"]];
 const pendingCount = () => S.bookings.filter(b => effStatus(b) === "pending").length;
 
+A.skip = () => { const v = $("#view"); if (v) { v.focus({ preventScroll: false }); v.scrollIntoView(); } };
 function renderShell() {
   const y = window.scrollY, r = S.route, pc = pendingCount();
   const link = ([k, l, i]) => `<a href="#/${k}" ${r === k ? 'aria-current="page"' : ""}>${icon(i)}<span>${l}</span>${k === "requests" && pc ? `<span class="dot">${pc}</span>` : ""}</a>`;
   const mob = ["home", "agenda", "requests", "services"].map(k => NAV.find(n => n[0] === k));
-  $("#app").innerHTML = `<div class="shell">
+  $("#app").innerHTML = `<div class="shell"><a class="skip" href="#" data-action="skip">Ir para o conteúdo</a>
     <aside class="side">${LOGO(28)}<nav class="nav" aria-label="Principal">${NAV.map(link).join("")}<button data-action="logout" style="margin-top:auto">${icon("out")}<span>Sair</span></button></nav></aside>
-    <main class="main"><div class="top-m">${LOGO(28)}</div><div class="page" id="view">${VIEWS[r]()}</div></main>
+    <main class="main"><div class="top-m">${LOGO(28)}</div><div class="page" id="view" tabindex="-1">${VIEWS[r]()}</div></main>
     <nav class="bottom" aria-label="Principal">${mob.map(([k, l, i]) => `<a href="#/${k}" ${r === k ? 'aria-current="page"' : ""}>${icon(i)}${l}${k === "requests" && pc ? `<span class="dot">${pc}</span>` : ""}</a>`).join("")}
       <button data-action="more" ${["clients", "space", "settings"].includes(r) ? 'aria-current="page"' : ""}>${icon("more")}Mais</button></nav></div>`;
   window.scrollTo(0, y);
@@ -923,7 +960,19 @@ A["cust-open"] = el => {
   const c = S.customers.find(x => x.id === el.dataset.id), bs = bookingsOfCustomer(c).slice().reverse();
   setModal(`<h3>${esc(c.name)}</h3><p class="muted small" style="margin:4px 0 12px">${fmtPhone(c.phone)} · primeiro agendamento em ${fmtShort(c.firstBookingDate)}</p>
     <h4 style="margin-bottom:4px">Histórico (${bs.length})</h4><div class="list">${bs.map(b => `<div class="item"><div class="grow"><b>${esc(b.serviceName)}</b><div class="muted small">${fmtShort(b.date)} às ${minToTime(b.startMin)}</div></div>${chip(effStatus(b))}</div>`).join("") || `<span class="muted">Sem reservas.</span>`}</div>
-    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-action="close">Fechar</button></div>`);
+    <p class="small muted" style="margin-top:12px">Se a cliente pedir a exclusão dos dados dela (LGPD), use o botão abaixo: o nome e o telefone são apagados do cadastro e do histórico.</p>
+    <div class="row wrap" style="justify-content:space-between;margin-top:14px"><button class="btn danger sm" data-action="cust-erase" data-id="${c.id}">${icon("trash")} Excluir dados desta cliente</button><button class="btn ghost" data-action="close">Fechar</button></div>`);
+};
+const ANON = { name: "Cliente removida", phone: "0000000000" };
+A["cust-erase"] = async el => {
+  const c = S.customers.find(x => x.id === el.dataset.id); if (!c) return;
+  const bs = bookingsOfCustomer(c);
+  if (bs.some(b => ["pending", "confirmed"].includes(effStatus(b)))) throw new AppError("Esta cliente tem agendamento pendente ou confirmado. Cancele ou conclua antes de excluir os dados.");
+  if (!await confirmDialog("Excluir os dados desta cliente?", "O nome e o telefone serão apagados do cadastro e do histórico de atendimentos. Isso não pode ser desfeito.", "Excluir dados", true)) return;
+  const batch = writeBatch(db);
+  bs.forEach(b => batch.update(ref("bookings", b.id), { customerName: ANON.name, customerPhone: ANON.phone, updatedAt: serverTimestamp() }));
+  batch.delete(ref("customers", c.id));
+  await batch.commit(); closeModal(); toast("Dados da cliente excluídos.", "ok");
 };
 
 /* ---------- Meu espaço ---------- */
@@ -969,6 +1018,10 @@ VIEWS.settings = () => {
       <button class="btn" type="submit" style="align-self:flex-start">Salvar configurações</button></form></div>
     <div class="card stack"><h3>Conta</h3><div class="muted">${esc(S.user.email)}</div>
       <div class="row wrap"><button class="btn ghost sm" data-action="pw-reset">Enviar link para trocar a senha</button><button class="btn danger sm" data-action="logout">Sair da conta</button></div></div>
+    <div class="card stack"><h3>Privacidade e dados</h3>
+      <p class="small muted">Você controla os seus dados (LGPD). Baixe uma cópia ou exclua a conta por completo.</p>
+      <div class="legal" style="justify-content:flex-start">${legalLinks()}</div>
+      <div class="row wrap"><button class="btn ghost sm" data-action="data-export">${icon("download")} Baixar meus dados</button><button class="btn danger sm" data-action="acct-delete">${icon("trash")} Excluir minha conta e dados</button></div></div>
     ${installCard()}`;
 };
 F.settings = async f => {
@@ -979,6 +1032,37 @@ F.settings = async f => {
   a.minNoticeHours = mn; a.pendingExpiryHours = ex;
   await setDoc(ref("availability", S.user.uid), { professionalId: S.user.uid, ...a, updatedAt: serverTimestamp() });
   S.avail = a; S.draft = null; toast("Configurações salvas.", "ok"); renderShell();
+};
+/* ---------- Direitos do titular: cópia e exclusão ---------- */
+A["data-export"] = () => {
+  const data = { exportadoEm: new Date().toISOString(), conta: { email: S.user.email, ...S.pro }, horarios: S.avail, servicos: S.services, agendamentos: S.bookings, clientes: S.customers, bloqueios: S.blocks };
+  const json = JSON.stringify(data, (k, v) => v && typeof v.toMillis === "function" ? new Date(v.toMillis()).toISOString() : (k === "photo" && v ? "(foto de perfil omitida)" : v), 2);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([json], { type: "application/json" })); a.download = "meus-dados-nali.json";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Arquivo gerado.", "ok");
+};
+A["acct-delete"] = () => setModal(`<h3 style="margin-bottom:8px">Excluir conta e dados</h3>
+  <p class="muted small" style="margin-bottom:12px">Serão apagados <b>para sempre</b>: seu perfil, link público, serviços, horários, agendamentos, clientes e bloqueios. Suas clientes deixarão de poder usar a sua página. Não há como desfazer.</p>
+  <form class="stack" data-form="acct-delete"><label class="f">Confirme com a sua senha<input class="in" type="password" name="password" required autocomplete="current-password"></label>
+    <label class="check"><input type="checkbox" name="ok" required><span>Entendo que a exclusão é definitiva.</span></label>
+    <div class="row wrap" style="justify-content:flex-end"><button type="button" class="btn ghost" data-action="close">Cancelar</button><button class="btn danger" type="submit">Excluir tudo</button></div></form>`);
+async function deleteAll(qs) { // apaga em lotes de até 400 operações
+  const refs = []; for (const q of qs) (await getDocs(q)).docs.forEach(d => refs.push(d.ref));
+  for (let i = 0; i < refs.length; i += 400) { const b = writeBatch(db); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit(); }
+}
+F["acct-delete"] = async f => {
+  const pw = new FormData(f).get("password"), user = auth.currentUser, uid = user.uid, mine = n => query(col(n), where("professionalId", "==", uid));
+  await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, pw));
+  stopListeners();
+  try {
+    const bk = await getDocs(mine("bookings"));
+    await deleteAll([mine("slotLocks"), mine("blockedSlots"), mine("customers"), mine("services")]);
+    const tokens = bk.docs.map(d => d.data().statusToken).filter(Boolean);
+    for (let i = 0; i < tokens.length; i += 400) { const b = writeBatch(db); tokens.slice(i, i + 400).forEach(t => b.delete(ref("bookingStatus", t))); await b.commit(); }
+    await deleteAll([mine("bookings")]);
+    const b = writeBatch(db); if (S.pro.slug) b.delete(ref("slugs", S.pro.slug)); b.delete(ref("availability", uid)); b.delete(ref("professionals", uid)); await b.commit();
+    await deleteUser(user);
+  } catch (e) { startListeners(uid); throw e; }
+  closeModal(); toast("Conta e dados excluídos.", "ok");
 };
 A["pw-reset"] = async () => { await sendPasswordResetEmail(auth, S.user.email); toast("Enviamos o link para o seu e-mail.", "ok"); };
 
@@ -1069,7 +1153,7 @@ const PUB = { slug: slugParam, state: "loading", pro: null, avail: null, service
 /** Marcação da página pública (usada também na prévia da profissional). */
 function publicMarkup({ pro, services, avail, preview = false }) {
   const hours = [1, 2, 3, 4, 5, 6, 0].filter(i => avail?.days?.[i]?.open).map(i => `<div class="row between small"><span>${DOW[i]}</span><span class="muted">${avail.days[i].start}–${avail.days[i].end}</span></div>`).join("");
-  const mine = preview ? [] : JSON.parse(localStorage.getItem("nali_" + PUB.slug) || "[]");
+  let mine = []; if (!preview) { try { mine = JSON.parse(localStorage.getItem("nali_" + PUB.slug) || "[]"); } catch (_) {} }
   return `<div class="pub">
     <div class="pub-hero">${STAR()}<div class="avatar" aria-hidden="true">${avatarInner(pro)}</div>
       <h1>${esc(pro.businessName || "Meu espaço")}</h1><div class="muted">com ${esc(pro.name || "")}</div>${pro.description ? `<p style="margin-top:6px">${esc(pro.description)}</p>` : ""}</div>
@@ -1078,7 +1162,8 @@ function publicMarkup({ pro, services, avail, preview = false }) {
         <button class="btn sm" ${preview ? "tabindex=-1" : `data-action="pub-pick" data-id="${s.id}"`}>Agendar</button></div>`).join("") : `<p class="muted" style="padding:14px 0">Nenhum serviço disponível no momento.</p>`}</div>
     ${hours ? `<div class="card stack" style="gap:8px"><h3>Horário de atendimento</h3>${hours}</div>` : ""}
     ${mine.length ? `<div class="card stack" style="gap:8px"><h3>Minhas solicitações neste aparelho</h3>${mine.map(t => `<a href="?p=${esc(PUB.slug)}&s=${esc(t)}">Ver status da solicitação …${esc(t.slice(-5))}</a>`).join("")}</div>` : ""}
-    <p class="pub-foot">Agendamento por ${LOGO(16)}</p></div>`;
+    <p class="pub-foot">Agendamento por ${LOGO(16)}</p>
+    <p class="legal"><a href="privacidade.html" target="_blank" rel="noopener" ${preview ? 'tabindex="-1"' : ""}>Privacidade</a><a href="termos.html" target="_blank" rel="noopener" ${preview ? 'tabindex="-1"' : ""}>Termos</a></p></div>`;
 }
 function renderPublic() {
   if (PUB.state === "loading") return loadingScreen("Carregando página…");
@@ -1120,6 +1205,7 @@ function renderBookingSheet() {
       <label class="f">Nome<input class="in" name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
       <label class="f">Telefone (com DDD)<input class="in" name="phone" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(11) 99999-9999"></label>
       <p class="small muted">${fmtLong(PUB.date)} às ${minToTime(PUB.start)}. Sua solicitação será analisada pela profissional.</p>
+      <p class="small muted">Usamos seu nome e telefone apenas para ${esc(PUB.pro.name || "a profissional")} confirmar e combinar este atendimento. Você pode pedir correção ou exclusão dos seus dados a ela. Veja a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
       <button class="btn block" type="submit">Enviar solicitação</button></form>` : ""}`);
 }
 A["pub-pick"] = el => { PUB.svc = PUB.services.find(s => s.id === el.dataset.id); PUB.date = null; PUB.start = null; PUB.slots = []; PUB.done = null; renderBookingSheet(); };
@@ -1149,7 +1235,7 @@ F["pub-book"] = async f => {
   slotsOf(start, svc.durationMin).forEach(s => batch.set(ref("slotLocks", lockId(pid, date, s)), { professionalId: pid, bookingId: bref.id, date, slot: s, expiresAt }));
   try { await batch.commit(); }
   catch (e) { if (e.code === "permission-denied") throw new AppError("Não foi possível reservar: o horário pode ter sido ocupado agora. Atualize e escolha outro."); throw e; }
-  const mine = JSON.parse(localStorage.getItem("nali_" + PUB.slug) || "[]"); mine.unshift(token); localStorage.setItem("nali_" + PUB.slug, JSON.stringify(mine.slice(0, 10)));
+  try { const mine = JSON.parse(localStorage.getItem("nali_" + PUB.slug) || "[]"); mine.unshift(token); localStorage.setItem("nali_" + PUB.slug, JSON.stringify(mine.slice(0, 10))); } catch (_) {}
   PUB.done = token; renderBookingSheet();
 };
 async function renderStatusPage() {
@@ -1160,7 +1246,8 @@ async function renderStatusPage() {
     const d = s.data(); let st = d.status; if (st === "pending" && d.expiresAt.toMillis() < Date.now()) st = "expired";
     const msg = { pending: "Aguardando a resposta da profissional.", confirmed: "Seu horário está confirmado. Até lá!", rejected: "A profissional não pôde atender nesse horário. Você pode escolher outro.", cancelled: "Este agendamento foi cancelado.", completed: "Atendimento concluído. Obrigada!", expired: "Esta solicitação expirou sem resposta. Faça uma nova solicitação." }[st];
     $("#st").innerHTML = `<div class="row between"><h2>${esc(PUB.pro.businessName)}</h2>${chip(st)}</div><div><b>${esc(d.serviceName)}</b><div class="muted">${fmtLong(d.date)}, ${minToTime(d.startMin)}</div></div><p>${msg}</p>
-      <div class="row"><a class="btn ghost" href="?p=${esc(PUB.slug)}">Voltar à página</a><button class="btn soft" data-action="pub-refresh">Atualizar</button></div>`;
+      <div class="row"><a class="btn ghost" href="?p=${esc(PUB.slug)}">Voltar à página</a><button class="btn soft" data-action="pub-refresh">Atualizar</button></div>
+      <p class="small muted" style="border-top:1px solid var(--line);padding-top:12px"><b>Seus dados:</b> seu nome e telefone ficam com ${esc(PUB.pro.name || "a profissional")}, só para este atendimento. Para ver, corrigir ou pedir a exclusão, ${PUB.pro.phone ? `fale com ela: <a href="tel:+55${digits(PUB.pro.phone)}">${esc(fmtPhone(PUB.pro.phone))}</a>.` : "entre em contato com ela."} Mais detalhes na <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>`;
   } catch (e) { $("#st").innerHTML = `<h2>Não foi possível carregar</h2><p class="muted">Verifique sua conexão.</p><button class="btn" data-action="pub-refresh">Tentar de novo</button>`; }
 }
 A["pub-refresh"] = () => renderStatusPage();

@@ -54,7 +54,7 @@ service cloud.firestore {
       allow list: if false;
       allow create, update: if isOwner(uid)
         && request.resource.data.keys().hasOnly(['name','businessName','phone','description','slug','photo',
-             'timezone','onboardingStep','onboardingDone','createdAt','updatedAt'])
+             'timezone','onboardingStep','onboardingDone','termsAcceptedAt','termsVersion','createdAt','updatedAt'])
         && optStr(request.resource.data, 'name', 2, 80)
         && optStr(request.resource.data, 'businessName', 2, 80)
         && optStr(request.resource.data, 'phone', 0, 20)
@@ -70,7 +70,7 @@ service cloud.firestore {
         && (!('onboardingDone' in request.resource.data) || request.resource.data.onboardingDone is bool)
         && (!('slug' in request.resource.data) ||
             getAfter(/databases/$(database)/documents/slugs/$(request.resource.data.slug)).data.professionalId == uid);
-      allow delete: if false;
+      allow delete: if isOwner(uid); // exclusão da conta (LGPD)
     }
 
     // ---------- services: públicos para leitura ----------
@@ -88,7 +88,7 @@ service cloud.firestore {
       allow update: if isOwner(resource.data.professionalId)
         && request.resource.data.professionalId == resource.data.professionalId
         && validService(request.resource.data);
-      allow delete: if false;
+      allow delete: if isOwner(resource.data.professionalId); // exclusão da conta (LGPD)
     }
 
     // ---------- availability: horários públicos (id = uid da profissional) ----------
@@ -103,7 +103,7 @@ service cloud.firestore {
         && request.resource.data.minNoticeHours >= 0 && request.resource.data.minNoticeHours <= 720
         && request.resource.data.pendingExpiryHours is int
         && request.resource.data.pendingExpiryHours >= 1 && request.resource.data.pendingExpiryHours <= 168;
-      allow delete: if false;
+      allow delete: if isOwner(uid); // exclusão da conta (LGPD)
     }
 
     // ---------- slotLocks: ocupação por faixas de 15 min (sem dados pessoais) ----------
@@ -163,9 +163,12 @@ service cloud.firestore {
       allow update: if isOwner(resource.data.professionalId)
         && request.resource.data.professionalId == resource.data.professionalId
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['status','expiresAt','confirmedAt','customerId','updatedAt'])
+             .hasOnly(['status','expiresAt','confirmedAt','customerId','updatedAt','customerName','customerPhone'])
+        // anonimização a pedido da cliente (LGPD): só aceita os valores neutros
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['customerName','customerPhone'])
+            || (request.resource.data.customerName == 'Cliente removida' && request.resource.data.customerPhone == '0000000000'))
         && request.resource.data.status in ['pending','confirmed','rejected','cancelled','completed','expired'];
-      allow delete: if false;
+      allow delete: if isOwner(resource.data.professionalId); // exclusão da conta (LGPD)
     }
 
     // ---------- bookingStatus: consulta pública do status via código secreto ----------
@@ -182,7 +185,7 @@ service cloud.firestore {
              == request.resource.data.professionalId;
       allow update: if isOwner(resource.data.professionalId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']);
-      allow delete: if false;
+      allow delete: if isOwner(resource.data.professionalId); // exclusão da conta (LGPD)
     }
 
     // ---------- customers: privado da profissional ----------
@@ -196,7 +199,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['professionalId','name','phone','firstBookingDate','createdAt']);
       allow update: if isOwner(resource.data.professionalId)
         && request.resource.data.professionalId == resource.data.professionalId;
-      allow delete: if false;
+      allow delete: if isOwner(resource.data.professionalId); // exclusão de dados da cliente / da conta (LGPD)
     }
 
     // ---------- blockedSlots: privado da profissional ----------
