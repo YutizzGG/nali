@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#A75E78">
+<title>NALI — Agendamento para nail designers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  NALI — SaaS de agendamento para manicures e nail designers
+  Arquivo único: HTML + CSS + JavaScript (módulo) + Firebase (Auth e Firestore).
+  Configure o Firebase no arquivo firebase-config.js.
+  Regras de segurança do Firestore, publicação e testes: veja LEIAME.md.
+-->
+<style>
+/* ============================================================
+   ESTILOS — tokens, base, componentes, layout, telas
+   ============================================================ */
+:root{
+  --pink-l:#F8DCE5; --pink:#E9AFC2; --pink-d:#A75E78; --pink-dd:#8E4A63;
+  --bg:#FFF9FB; --white:#FFFFFF; --text:#292329; --gray:#817780; --line:#F1E4E9;
+  --ok:#2F7D5B; --ok-bg:#E4F3EC; --warn:#8A5A12; --warn-bg:#FBF0DA; --bad:#B13A52; --bad-bg:#FBE4E9;
+  --r:14px; --r-sm:10px; --shadow:0 1px 2px rgba(41,35,41,.05),0 6px 20px rgba(167,94,120,.08);
+  --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.5;font-size:15px}
+h1,h2,h3,h4{margin:0;line-height:1.25;letter-spacing:-.01em}
+h1{font-size:26px} h2{font-size:20px} h3{font-size:16px}
+p{margin:0}
+a{color:var(--pink-d)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pink-d);outline-offset:2px}
+.muted{color:var(--gray)} .small{font-size:13px} .center{text-align:center}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.row{display:flex;align-items:center;gap:10px} .row.between{justify-content:space-between} .row.wrap{flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px} .grow{flex:1;min-width:0}
+svg.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:var(--r-sm);padding:11px 18px;font-weight:600;cursor:pointer;background:var(--pink-d);color:#fff;transition:background .15s,transform .1s,box-shadow .15s;text-decoration:none;position:relative;min-height:44px}
+.btn:hover{background:var(--pink-dd)} .btn:active{transform:scale(.98)}
+.btn.soft{background:var(--pink-l);color:var(--pink-dd)} .btn.soft:hover{background:var(--pink)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)} .btn.ghost:hover{background:var(--pink-l)}
+.btn.danger{background:var(--bad-bg);color:var(--bad)} .btn.danger:hover{background:#f6cfd7}
+.btn.sm{padding:7px 12px;min-height:36px;font-size:13px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.loading{color:transparent!important;pointer-events:none}
+.btn.loading::after{content:"";position:absolute;width:18px;height:18px;border:2px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.btn.soft.loading::after,.btn.ghost.loading::after,.btn.danger.loading::after{border-color:rgba(167,94,120,.3);border-top-color:var(--pink-d)}
+.icon-btn{border:0;background:transparent;border-radius:10px;padding:8px;cursor:pointer;color:var(--gray);display:inline-flex}
+.icon-btn:hover{background:var(--pink-l);color:var(--pink-d)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Formulários */
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+label.f .hint{font-weight:400;color:var(--gray)}
+.in{width:100%;border:1px solid #E6D6DD;border-radius:var(--r-sm);padding:11px 12px;background:#fff;min-height:44px;transition:border .15s,box-shadow .15s}
+.in:focus{outline:0;border-color:var(--pink-d);box-shadow:0 0 0 3px rgba(233,175,194,.45)}
+textarea.in{min-height:84px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--pink-d)}
+
+/* Cartões, chips, listas */
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--pink-l);color:var(--pink-dd)}
+.chip.pending{background:var(--warn-bg);color:var(--warn)} .chip.confirmed{background:var(--ok-bg);color:var(--ok)}
+.chip.completed{background:#E8E6F5;color:#4B4590} .chip.cancelled,.chip.rejected,.chip.expired{background:#EEE9EC;color:#6c6269}
+.chip.block{background:#EEE9EC;color:#6c6269}
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.empty{text-align:center;padding:34px 18px;color:var(--gray);display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty .badge{width:54px;height:54px;border-radius:50%;background:var(--pink-l);color:var(--pink-d);display:grid;place-items:center}
+.empty .badge svg{width:26px;height:26px}
+.empty b{color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{padding:16px;border-radius:var(--r);background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.stat .n{font-size:28px;font-weight:700;color:var(--pink-dd);letter-spacing:-.02em}
+.tabs{display:flex;gap:6px;background:var(--pink-l);padding:4px;border-radius:12px;width:max-content;max-width:100%;overflow:auto}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:9px;font-weight:600;color:var(--pink-dd);cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.skeleton{height:14px;border-radius:8px;background:linear-gradient(90deg,#f6ebef,#fdf5f8,#f6ebef);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+
+/* Logotipo */
+.logo{font-weight:700;letter-spacing:.28em;color:var(--pink-d);font-size:20px;display:flex;align-items:center;gap:10px}
+.logo i{width:10px;height:10px;border-radius:50% 50% 50% 0;background:var(--pink);transform:rotate(-45deg);display:inline-block}
+
+/* Telas de autenticação / onboarding */
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px}
+.auth .box{width:100%;max-width:420px;animation:fade .3s}
+.auth .card{padding:28px}
+.steps{display:flex;gap:6px;margin:6px 0 4px}
+.steps span{flex:1;height:5px;border-radius:9px;background:var(--pink-l)} .steps span.on{background:var(--pink-d)}
+.wrap-narrow{max-width:640px;margin:0 auto;padding:24px 16px 60px}
+
+/* Shell do app */
+.shell{display:flex;min-height:100vh}
+.side{width:240px;background:#fff;border-right:1px solid var(--line);padding:22px 14px;display:none;flex-direction:column;gap:6px;position:fixed;inset:0 auto 0 0}
+.side .logo{padding:0 10px 18px}
+.nav a,.nav button{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--gray);text-decoration:none;font-weight:600;border:0;background:none;width:100%;cursor:pointer;text-align:left}
+.nav a:hover,.nav button:hover{background:var(--bg);color:var(--text)}
+.nav a[aria-current=page]{background:var(--pink-l);color:var(--pink-dd)}
+.nav .dot{margin-left:auto;background:var(--pink-d);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;min-width:20px;text-align:center}
+.main{flex:1;min-width:0;padding:18px 16px 96px}
+.page{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:20px;animation:fade .25s}
+.top-m{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
+.bottom a,.bottom button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--gray);text-decoration:none;border:0;background:none;padding:6px 2px;position:relative;cursor:pointer}
+.bottom [aria-current=page]{color:var(--pink-d)}
+.bottom .dot{position:absolute;top:2px;left:55%;background:var(--pink-d);color:#fff;border-radius:99px;font-size:10px;padding:0 5px}
+@media (min-width:900px){
+  .side{display:flex}.bottom,.top-m{display:none}.main{margin-left:240px;padding:32px 36px}
+}
+@media (max-width:720px){.stats{grid-template-columns:1fr 1fr}.grid2.keep{grid-template-columns:1fr}}
+@media (max-width:480px){.grid2{grid-template-columns:1fr}.grid2.keep2{grid-template-columns:1fr 1fr}}
+
+/* Agenda */
+.ag-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.tl{display:flex;flex-direction:column;gap:8px}
+.tl .seg{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:stretch}
+.tl .t{font-size:13px;font-weight:600;color:var(--gray);padding-top:12px}
+.ev{border-radius:12px;padding:11px 13px;border:1px solid var(--line);background:#fff;text-align:left;width:100%;cursor:pointer}
+.ev.pending{background:var(--warn-bg);border-color:#f0dcae}.ev.confirmed{background:var(--ok-bg);border-color:#c6e4d6}
+.ev.completed{background:#EEEDF8;border-color:#dad6f1}.ev.cancelled{background:#F4F0F2;opacity:.75}
+.ev.block{background:repeating-linear-gradient(45deg,#f5eff2,#f5eff2 8px,#fbf7f9 8px,#fbf7f9 16px)}
+.free{border:1px dashed #E6D0D9;border-radius:12px;padding:10px 13px;color:var(--gray);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.free.pause{border-style:solid;background:#fbf7f9}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.wcol{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;min-height:120px;display:flex;flex-direction:column;gap:6px}
+.wcol h4{font-size:12px;text-align:center;cursor:pointer}
+.wcol .ev{padding:6px 8px;font-size:12px}
+.wcol.today{border-color:var(--pink-d)}
+@media (max-width:820px){.week{grid-template-columns:1fr}.wcol{min-height:0}.wcol h4{text-align:left;font-size:14px}}
+.month{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.month .h{font-size:12px;font-weight:600;color:var(--gray);text-align:center;padding:4px 0}
+.mcell{aspect-ratio:1/1;min-height:46px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:600;padding:2px}
+.mcell.off{opacity:.4}.mcell.today{border-color:var(--pink-d);color:var(--pink-dd)}
+.mcell .dots{display:flex;gap:3px}.mcell .dots i{width:6px;height:6px;border-radius:50%;background:var(--ok)}.mcell .dots i.p{background:#D79A2B}
+.mcell.empty-c{visibility:hidden}
+
+/* Modal / sheet / toast */
+#modal{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(41,35,41,.45)}
+#modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));animation:fade .2s}
+@media (min-width:640px){#modal{align-items:center}.sheet{border-radius:20px}}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;display:flex;flex-direction:column;gap:8px;width:min(92vw,420px)}
+.toast{background:var(--text);color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;animation:fade .2s;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.error{background:var(--bad)} .toast.ok{background:var(--ok)}
+@media (min-width:900px){#toasts{bottom:24px}}
+.banner{background:var(--warn-bg);color:var(--warn);padding:10px 14px;border-radius:12px;font-size:13px}
+
+/* Página pública */
+.pub{max-width:640px;margin:0 auto;padding:20px 16px 60px;display:flex;flex-direction:column;gap:18px}
+.pub-hero{background:linear-gradient(160deg,var(--pink-l),#fff 70%);border:1px solid var(--line);border-radius:22px;padding:26px 22px;display:flex;flex-direction:column;gap:8px}
+.pub-hero .avatar{width:56px;height:56px;border-radius:50%;background:var(--pink-d);color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px}
+.svc{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)} .svc:last-child{border:0}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.day{flex:none;width:54px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 0;text-align:center;cursor:pointer;scroll-snap-align:start}
+.day small{display:block;color:var(--gray);font-size:11px;text-transform:uppercase}
+.day b{font-size:17px}
+.day[aria-pressed=true]{background:var(--pink-d);color:#fff;border-color:var(--pink-d)} .day[aria-pressed=true] small{color:#fff}
+.day:disabled{opacity:.35;cursor:not-allowed}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.time{border:1px solid #E6D0D9;background:#fff;border-radius:10px;padding:10px 0;font-weight:600;cursor:pointer}
+.time:hover{background:var(--pink-l)} .time[aria-pressed=true]{background:var(--pink-d);color:#fff;border-color:var(--pink-d)}
+.phone-frame{border:8px solid #2b242b;border-radius:30px;max-width:340px;margin:0 auto;overflow:hidden;background:var(--bg)}
+.phone-frame .pub{padding:14px 12px 20px;gap:12px;pointer-events:none}
+.copybox{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px;word-break:break-all}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<div id="modal" role="dialog" aria-modal="true"></div>
+<div id="toasts" aria-live="assertive"></div>
+
+<script type="module">
+/* ============================================================
+   NALI — JavaScript
+   Índice:
+   1. Configuração do Firebase
+   2. Imports e inicialização
+   3. Utilitários
+   4. UI base (toast, modal, ações)
+   5. Motor de disponibilidade (horários e travas)
+   6. Camada de dados (Firestore)
+   7. Autenticação
+   8. Onboarding
+   9. App da profissional (shell, início, agenda, solicitações,
+      serviços, clientes, meu espaço, configurações)
+   10. Página pública (cliente)
+   11. Inicialização
+   ============================================================ */
+
+/* ============================================================
+   1. CONFIGURAÇÃO DO FIREBASE  ◄◄◄ COLE AQUI AS CREDENCIAIS
+   Console Firebase > Configurações do projeto > Seus apps > Web
+   ============================================================ */
+// As credenciais ficam no arquivo firebase-config.js (mesma pasta do index.html).
+// Edite-o com os dados do seu projeto; veja o README.md.
+
+/* ============================================================
+   2. IMPORTS E INICIALIZAÇÃO
+   ============================================================ */
+import { firebaseConfig as FIREBASE_CONFIG } from "./firebase-config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, sendPasswordResetEmail, setPersistence, browserLocalPersistence }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs,
+  onSnapshot, writeBatch, runTransaction, serverTimestamp, Timestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const CONFIGURED = !!FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("COLE_");
+let auth, db;
+if (CONFIGURED) {
+  const app = initializeApp(FIREBASE_CONFIG);
+  auth = getAuth(app);
+  db = getFirestore(app);
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
+}
+
+/* ============================================================
+   3. UTILITÁRIOS
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const minToTime = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+const timeToMin = t => { const [h, m] = String(t).split(":").map(Number); return h * 60 + m; };
+const dateStr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseDate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d, 12); };
+const addDays = (s, n) => { const d = parseDate(s); d.setDate(d.getDate() + n); return dateStr(d); };
+const dowOf = s => parseDate(s).getDay();
+const brl = n => Number(n || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const fmtLong = s => parseDate(s).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+const fmtShort = s => parseDate(s).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" }).replace(".", "");
+const digits = s => String(s || "").replace(/\D/g, "");
+const fmtPhone = s => { const d = digits(s); if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`; if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`; return s || ""; };
+const slugify = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30);
+const DOW = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const STATUS = { pending: "Pendente", confirmed: "Confirmado", rejected: "Recusado", cancelled: "Cancelado", completed: "Concluído", expired: "Expirada" };
+const localTz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Sao_Paulo";
+
+/** Data e minutos "de relógio de parede" em um fuso. */
+function nowIn(tz) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, min: Number(p.hour) * 60 + Number(p.minute) };
+}
+const wall = (date, min) => { const [y, m, d] = date.split("-").map(Number); return Date.UTC(y, m - 1, d) / 60000 + min; };
+
+class AppError extends Error { constructor(m) { super(m); this.app = true; } }
+
+const IC = {
+  home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
+  sparkle: '<path d="M12 3l2 5.5L19.5 10 14 12l-2 5.5L10 12 4.5 10 10 8.5z"/><path d="M19 17v4M17 19h4"/>',
+  users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  store: '<path d="M3 9l1.5-5h15L21 9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8"/>',
+  settings: '<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M20 6L9 17l-5-5"/>', x: '<path d="M18 6L6 18M6 6l12 12"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+  left: '<path d="M15 18l-6-6 6-6"/>', right: '<path d="M9 18l6-6-6-6"/>', trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', ext: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>'
+};
+const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ""}</svg>`;
+
+function friendlyError(e) {
+  if (e?.app) return e.message;
+  const c = e?.code || "";
+  const map = {
+    "auth/invalid-credential": "E-mail ou senha incorretos.", "auth/wrong-password": "E-mail ou senha incorretos.",
+    "auth/user-not-found": "E-mail ou senha incorretos.", "auth/invalid-email": "E-mail inválido.",
+    "auth/email-already-in-use": "Este e-mail já tem cadastro. Tente entrar.", "auth/weak-password": "A senha precisa ter pelo menos 6 caracteres.",
+    "auth/too-many-requests": "Muitas tentativas. Aguarde um pouco e tente de novo.", "auth/network-request-failed": "Sem conexão com a internet. Verifique e tente de novo.",
+    "unavailable": "Sem conexão com o servidor. Nada foi salvo — tente novamente.", "permission-denied": "O servidor recusou a operação (permissão ou conflito). Nada foi salvo.",
+    "failed-precondition": "Operação não pôde ser concluída agora. Tente novamente.", "aborted": "Houve conflito simultâneo. Tente novamente."
+  };
+  return map[c] || map[c.replace("firestore/", "")] || "Algo deu errado. Nada foi salvo — tente novamente.";
+}
+
+/* ============================================================
+   4. UI BASE
+   ============================================================ */
+function toast(msg, kind = "") {
+  const t = document.createElement("div"); t.className = `toast ${kind}`; t.textContent = msg;
+  $("#toasts").appendChild(t); setTimeout(() => t.remove(), 4200);
+}
+const modalEl = () => $("#modal");
+function setModal(html) { const m = modalEl(); m.innerHTML = `<div class="sheet">${html}</div>`; m.classList.add("open"); const f = m.querySelector("input,select,textarea"); }
+function closeModal() { const m = modalEl(); m.classList.remove("open"); m.innerHTML = ""; }
+modalEl().addEventListener("click", e => { if (e.target === modalEl()) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+function confirmDialog(title, text, okLabel = "Confirmar", danger = false) {
+  return new Promise(res => {
+    setModal(`<h3>${esc(title)}</h3><p class="muted" style="margin:8px 0 18px">${esc(text)}</p>
+      <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="cf-no">Voltar</button><button class="btn ${danger ? "danger" : ""}" id="cf-ok">${esc(okLabel)}</button></div>`);
+    $("#cf-no").onclick = () => { closeModal(); res(false); };
+    $("#cf-ok").onclick = () => { closeModal(); res(true); };
+  });
+}
+
+const A = {}; // ações de clique (data-action)
+const F = {}; // formulários (data-form)
+async function run(el, fn) {
+  if (el.dataset.busy) return;
+  el.dataset.busy = "1";
+  const isBtn = el.tagName === "BUTTON";
+  if (isBtn) { el.classList.add("loading"); el.disabled = true; }
+  try { await fn(); }
+  catch (err) { console.error(err); if (!err?.handled) toast(friendlyError(err), "error"); }
+  finally { delete el.dataset.busy; if (isBtn && el.isConnected) { el.classList.remove("loading"); el.disabled = false; } }
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-action]"); if (!el) return;
+  const fn = A[el.dataset.action]; if (!fn) return;
+  if (el.tagName === "A" && !el.hasAttribute("target")) e.preventDefault();
+  run(el, () => fn(el, e));
+});
+document.addEventListener("submit", e => {
+  const f = e.target.closest("form[data-form]"); if (!f) return;
+  e.preventDefault();
+  run(f.querySelector("[type=submit]") || f, () => F[f.dataset.form](f));
+});
+
+/* ============================================================
+   5. MOTOR DE DISPONIBILIDADE
+   Modelo: cada reserva ocupa "travas" (slotLocks) de 15 min.
+   O id da trava é determinístico: {profissional}_{data}_{slot}.
+   Uma gravação em lote (batch) que tente criar uma trava já ocupada
+   falha por inteiro — é isso que impede duas reservas no mesmo horário.
+   ============================================================ */
+const UNIT = 15, STEP = 30, MAX_DUR = 180;
+const FAR = () => Timestamp.fromDate(new Date("2100-01-01T00:00:00Z"));
+const lockId = (pid, date, slot) => `${pid}_${date}_${slot}`;
+const slotsOf = (start, dur) => { const a = []; for (let m = start; m < start + dur; m += UNIT) a.push(m / UNIT); return a; };
+
+function defaultAvail() {
+  const d = {}; for (let i = 0; i < 7; i++) d[i] = { open: i >= 1 && i <= 6, start: "09:00", end: "18:00" };
+  return { days: d, breaks: [{ start: "12:00", end: "13:00" }], daysOff: [], minNoticeHours: 2, pendingExpiryHours: 24 };
+}
+function dayConfig(avail, date) {
+  const c = avail?.days?.[dowOf(date)];
+  if (!c || !c.open || (avail.daysOff || []).includes(date)) return null;
+  return c;
+}
+/** Horários de início livres para um serviço em uma data. */
+function computeSlots({ date, durationMin, avail, locks, tz }) {
+  const cfg = dayConfig(avail, date); if (!cfg) return [];
+  const open = timeToMin(cfg.start), close = timeToMin(cfg.end);
+  const now = nowIn(tz), nowW = wall(now.date, now.min);
+  const minNotice = (avail.minNoticeHours || 0) * 60;
+  const nowMs = Date.now();
+  const busy = new Set(locks.filter(l => l.expiresAt.toMillis() > nowMs).map(l => l.slot));
+  const breaks = (avail.breaks || []).map(b => [timeToMin(b.start), timeToMin(b.end)]);
+  const out = [];
+  for (let s = open; s + durationMin <= close; s += STEP) {
+    if (wall(date, s) < nowW + minNotice) continue;
+    if (breaks.some(([a, b]) => s < b && s + durationMin > a)) continue;
+    if (slotsOf(s, durationMin).some(x => busy.has(x))) continue;
+    out.push(s);
+  }
+  return out;
+}
+async function fetchLocks(pid, date) {
+  const snap = await getDocs(query(collection(db, "slotLocks"), where("professionalId", "==", pid), where("date", "==", date)));
+  return snap.docs.map(d => d.data());
+}
+
+/* ============================================================
+   6. ESTADO E CAMADA DE DADOS
+   ============================================================ */
+const S = { ready: false, loaded: false, user: null, pro: null, avail: null, services: [], bookings: [], customers: [], blocks: [],
+  authMode: "login", route: "home", ag: { view: "day", date: null }, reqTab: "pending", ob: { step: 1 }, draft: null, unsubs: [], expiring: new Set(), pendingName: "" };
+const tzOf = () => S.pro?.timezone || localTz();
+const today = () => nowIn(tzOf()).date;
+const ref = (n, id) => doc(db, n, id);
+const col = n => collection(db, n);
+const isExpired = b => b.status === "pending" && b.expiresAt && b.expiresAt.toMillis() < Date.now();
+const effStatus = b => (isExpired(b) ? "expired" : b.status);
+
+async function loadAccount(user) {
+  const [p, a] = await Promise.all([getDoc(ref("professionals", user.uid)), getDoc(ref("availability", user.uid))]);
+  S.pro = p.exists() ? { id: user.uid, ...p.data() } : { id: user.uid, name: S.pendingName || "", onboardingStep: 1, onboardingDone: false, timezone: localTz() };
+  S.avail = a.exists() ? a.data() : null;
+  S.ob.step = S.pro.onboardingStep || 1;
+  S.ag.date = today();
+  startListeners(user.uid);
+  S.loaded = true;
+}
+let rafId = 0;
+function softRender() { cancelAnimationFrame(rafId); rafId = requestAnimationFrame(() => { if (!S.loaded || !S.user) return; if (S.pro?.onboardingDone) { if (["home", "agenda", "requests", "services", "clients"].includes(S.route)) renderShell(); } else if (S.ob.step === 2) renderOnboarding(); }); }
+function listen(name, key, uid, map) {
+  const q = query(col(name), where("professionalId", "==", uid));
+  S.unsubs.push(onSnapshot(q, snap => { S[key] = snap.docs.map(d => ({ id: d.id, ...d.data() })); if (map) S[key] = map(S[key]); if (key === "bookings") sweepExpired(); softRender(); },
+    err => { console.error(err); toast(friendlyError(err), "error"); }));
+}
+function startListeners(uid) {
+  stopListeners();
+  listen("services", "services", uid, a => a.sort((x, y) => (x.name || "").localeCompare(y.name || "")));
+  listen("bookings", "bookings", uid, a => a.sort((x, y) => x.date.localeCompare(y.date) || x.startMin - y.startMin));
+  listen("customers", "customers", uid, a => a.sort((x, y) => (x.name || "").localeCompare(y.name || "")));
+  listen("blockedSlots", "blocks", uid);
+}
+function stopListeners() { S.unsubs.forEach(u => u()); S.unsubs = []; }
+function resetState() { stopListeners(); Object.assign(S, { loaded: false, pro: null, avail: null, services: [], bookings: [], customers: [], blocks: [], route: "home", draft: null, ob: { step: 1 } }); }
+
+/** Marca como expiradas as solicitações pendentes fora do prazo e libera as travas. */
+function sweepExpired() {
+  if (!S.user) return;
+  S.bookings.filter(isExpired).forEach(b => {
+    if (S.expiring.has(b.id)) return; S.expiring.add(b.id);
+    releaseBooking(b, "expired").catch(e => console.warn("expire", e)).finally(() => S.expiring.delete(b.id));
+  });
+}
+setInterval(sweepExpired, 60000);
+
+async function releaseBooking(b, status) {
+  const uid = S.user.uid;
+  await runTransaction(db, async tx => {
+    const bs = await tx.get(ref("bookings", b.id));
+    if (!bs.exists()) throw new AppError("Reserva não encontrada.");
+    const cur = bs.data().status;
+    const allowed = status === "cancelled" ? ["pending", "confirmed"] : ["pending"];
+    if (!allowed.includes(cur)) throw new AppError("Esta solicitação mudou de status. Atualize a tela.");
+    const locks = await Promise.all(slotsOf(b.startMin, b.durationMin).map(s => tx.get(ref("slotLocks", lockId(uid, b.date, s)))));
+    tx.update(bs.ref, { status, updatedAt: serverTimestamp() });
+    tx.update(ref("bookingStatus", b.statusToken), { status, updatedAt: serverTimestamp() });
+    locks.forEach(l => { if (l.exists() && l.data().bookingId === b.id) tx.delete(l.ref); });
+  });
+}
+async function confirmBooking(b) {
+  const uid = S.user.uid;
+  if (isExpired(b)) throw new AppError("O prazo desta solicitação expirou.");
+  // verificação extra no cliente (a garantia real são as travas + transação)
+  const clash = S.bookings.find(o => o.id !== b.id && o.status === "confirmed" && o.date === b.date && o.startMin < b.startMin + b.durationMin && b.startMin < o.startMin + o.durationMin);
+  if (clash) throw new AppError("Já existe um agendamento confirmado nesse horário.");
+  const cid = `${uid}_${digits(b.customerPhone)}`;
+  await runTransaction(db, async tx => {
+    const bs = await tx.get(ref("bookings", b.id));
+    if (!bs.exists() || bs.data().status !== "pending") throw new AppError("Esta solicitação não está mais pendente.");
+    const ids = slotsOf(b.startMin, b.durationMin).map(s => lockId(uid, b.date, s));
+    const locks = await Promise.all(ids.map(id => tx.get(ref("slotLocks", id))));
+    const cs = await tx.get(ref("customers", cid));
+    const now = Date.now();
+    locks.forEach(l => { if (l.exists() && l.data().bookingId !== b.id && l.data().expiresAt.toMillis() > now) throw new AppError("Esse horário já está ocupado por outra reserva ou bloqueio."); });
+    const far = FAR();
+    tx.update(bs.ref, { status: "confirmed", expiresAt: far, confirmedAt: serverTimestamp(), customerId: cid, updatedAt: serverTimestamp() });
+    tx.update(ref("bookingStatus", b.statusToken), { status: "confirmed", updatedAt: serverTimestamp() });
+    slotsOf(b.startMin, b.durationMin).forEach((s, i) => tx.set(ref("slotLocks", ids[i]), { professionalId: uid, bookingId: b.id, date: b.date, slot: s, expiresAt: far }));
+    if (!cs.exists()) tx.set(ref("customers", cid), { professionalId: uid, name: b.customerName, phone: digits(b.customerPhone), firstBookingDate: b.date, createdAt: serverTimestamp() });
+    else if (b.date < cs.data().firstBookingDate) tx.update(cs.ref, { firstBookingDate: b.date });
+  });
+}
+async function completeBooking(b) {
+  const batch = writeBatch(db);
+  batch.update(ref("bookings", b.id), { status: "completed", updatedAt: serverTimestamp() });
+  batch.update(ref("bookingStatus", b.statusToken), { status: "completed", updatedAt: serverTimestamp() });
+  await batch.commit();
+}
+async function createBlock({ date, startMin, endMin, note }) {
+  const uid = S.user.uid;
+  if (!(endMin > startMin)) throw new AppError("O horário final precisa ser depois do inicial.");
+  const id = doc(col("blockedSlots")).id, far = FAR();
+  const slots = slotsOf(startMin, endMin - startMin);
+  await runTransaction(db, async tx => {
+    const locks = await Promise.all(slots.map(s => tx.get(ref("slotLocks", lockId(uid, date, s)))));
+    if (locks.some(l => l.exists() && l.data().expiresAt.toMillis() > Date.now())) throw new AppError("Já existe uma reserva, solicitação ou bloqueio nesse período.");
+    tx.set(ref("blockedSlots", id), { professionalId: uid, date, startMin, endMin, note: note || "", createdAt: serverTimestamp() });
+    slots.forEach(s => tx.set(ref("slotLocks", lockId(uid, date, s)), { professionalId: uid, bookingId: "block_" + id, date, slot: s, expiresAt: far }));
+  });
+}
+async function removeBlock(bl) {
+  const uid = S.user.uid;
+  await runTransaction(db, async tx => {
+    const slots = slotsOf(bl.startMin, bl.endMin - bl.startMin);
+    const locks = await Promise.all(slots.map(s => tx.get(ref("slotLocks", lockId(uid, bl.date, s)))));
+    tx.delete(ref("blockedSlots", bl.id));
+    locks.forEach(l => { if (l.exists() && l.data().bookingId === "block_" + bl.id) tx.delete(l.ref); });
+  });
+}
+async function claimSlug(uid, slug, oldSlug) {
+  await runTransaction(db, async tx => {
+    const sref = ref("slugs", slug), s = await tx.get(sref);
+    if (s.exists() && s.data().professionalId !== uid) throw new AppError("Este endereço já está em uso. Escolha outro.");
+    if (!s.exists()) tx.set(sref, { professionalId: uid });
+    if (oldSlug && oldSlug !== slug) tx.delete(ref("slugs", oldSlug));
+    tx.set(ref("professionals", uid), { slug, updatedAt: serverTimestamp() }, { merge: true });
+  });
+}
+const publicUrl = slug => `${location.origin}${location.pathname}?p=${slug}`;
+
+/* ============================================================
+   7. AUTENTICAÇÃO
+   ============================================================ */
+function renderSetup() {
+  $("#app").innerHTML = `<div class="auth"><div class="box"><div class="card stack">
+    <div class="logo"><i></i>NALI</div><h2>Falta configurar o Firebase</h2>
+    <p class="muted">Abra o edite o arquivo <b>firebase-config.js</b> e cole as credenciais do seu projeto. Os passos completos estão no LEIAME.md.</p></div></div></div>`;
+}
+function renderAuth() {
+  const m = S.authMode;
+  const titles = { login: "Entrar", signup: "Criar conta", reset: "Recuperar senha" };
+  $("#app").innerHTML = `<div class="auth"><div class="box stack" style="gap:22px">
+    <div class="logo center" style="justify-content:center"><i></i>NALI</div>
+    <div class="card stack" style="gap:16px">
+      <div><h2>${titles[m]}</h2><p class="muted small" style="margin-top:4px">${m === "login" ? "Acesse sua agenda." : m === "signup" ? "Comece em poucos minutos." : "Enviaremos um link para o seu e-mail."}</p></div>
+      <form class="stack" data-form="auth-${m}" novalidate-off>
+        ${m === "signup" ? `<label class="f">Seu nome<input class="in" name="name" required minlength="2" maxlength="80" autocomplete="name"></label>` : ""}
+        <label class="f">E-mail<input class="in" type="email" name="email" required autocomplete="email" inputmode="email"></label>
+        ${m !== "reset" ? `<label class="f">Senha<input class="in" type="password" name="password" required minlength="6" autocomplete="${m === "login" ? "current-password" : "new-password"}"></label>` : ""}
+        <button class="btn block" type="submit">${m === "reset" ? "Enviar link" : titles[m]}</button>
+      </form>
+      <div class="small center stack" style="gap:6px">
+        ${m === "login" ? `<a href="#" data-action="auth-mode" data-mode="reset">Esqueci minha senha</a><span class="muted">Ainda não tem conta? <a href="#" data-action="auth-mode" data-mode="signup">Cadastre-se</a></span>` : `<a href="#" data-action="auth-mode" data-mode="login">Voltar para entrar</a>`}
+      </div>
+    </div></div></div>`;
+}
+A["auth-mode"] = el => { S.authMode = el.dataset.mode; renderAuth(); };
+F["auth-login"] = async f => { const d = new FormData(f); await signInWithEmailAndPassword(auth, d.get("email").trim(), d.get("password")); };
+F["auth-signup"] = async f => {
+  const d = new FormData(f), name = d.get("name").trim(); S.pendingName = name;
+  const cred = await createUserWithEmailAndPassword(auth, d.get("email").trim(), d.get("password"));
+  await setDoc(ref("professionals", cred.user.uid), { name, timezone: localTz(), onboardingStep: 1, onboardingDone: false, createdAt: serverTimestamp() }, { merge: true });
+  if (S.pro) { S.pro.name = S.pro.name || name; }
+};
+F["auth-reset"] = async f => { await sendPasswordResetEmail(auth, new FormData(f).get("email").trim()); toast("Se o e-mail existir, você receberá o link em instantes.", "ok"); S.authMode = "login"; renderAuth(); };
+A["logout"] = async () => { if (await confirmDialog("Sair da conta?", "Você precisará entrar novamente.", "Sair")) { await signOut(auth); } };
+
+/* ============================================================
+   8. ONBOARDING (4 etapas, progresso salvo no Firestore)
+   ============================================================ */
+function loadingScreen(msg = "Carregando…") { $("#app").innerHTML = `<div class="auth"><div class="box center stack"><div class="logo" style="justify-content:center"><i></i>NALI</div><p class="muted">${esc(msg)}</p><div class="skeleton" style="width:60%;margin:0 auto"></div></div></div>`; }
+
+/** Editor de horários (usado no onboarding e nas configurações). */
+function hoursEditor(a) {
+  const brk = (a.breaks || [])[0];
+  return `<div class="stack" style="gap:10px" id="hours">
+    ${[1, 2, 3, 4, 5, 6, 0].map(i => { const d = a.days[i] || { open: false, start: "09:00", end: "18:00" }; return `
+      <div class="row wrap" style="gap:10px"><label class="check" style="width:116px"><input type="checkbox" name="d${i}_open" ${d.open ? "checked" : ""}> ${DOW[i]}</label>
+        <input class="in" style="width:112px" type="time" name="d${i}_start" value="${d.start}" step="900" aria-label="Abertura ${DOW[i]}">
+        <span class="muted">até</span>
+        <input class="in" style="width:112px" type="time" name="d${i}_end" value="${d.end}" step="900" aria-label="Encerramento ${DOW[i]}"></div>`; }).join("")}
+    <div class="row wrap" style="gap:10px;margin-top:6px"><label class="check" style="width:116px"><input type="checkbox" name="brk_on" ${brk ? "checked" : ""}> Pausa</label>
+      <input class="in" style="width:112px" type="time" name="brk_start" value="${brk?.start || "12:00"}" step="900" aria-label="Início da pausa">
+      <span class="muted">até</span><input class="in" style="width:112px" type="time" name="brk_end" value="${brk?.end || "13:00"}" step="900" aria-label="Fim da pausa"></div>
+    <div class="stack" style="gap:8px;margin-top:8px"><b class="small">Dias sem atendimento</b>
+      <div class="row wrap">${(a.daysOff || []).length ? a.daysOff.map(d => `<span class="chip">${fmtShort(d)} <button type="button" class="icon-btn" style="padding:0" data-action="rm-dayoff" data-date="${d}" aria-label="Remover ${d}">${icon("x")}</button></span>`).join("") : `<span class="muted small">Nenhum dia bloqueado.</span>`}</div>
+      <div class="row"><input class="in" type="date" id="dayoff-in" style="max-width:190px" min="${today()}"><button type="button" class="btn soft sm" data-action="add-dayoff">Adicionar</button></div></div>
+  </div>`;
+}
+function readHours(f, base) {
+  const d = new FormData(f), days = {};
+  for (let i = 0; i < 7; i++) {
+    const open = d.get(`d${i}_open`) === "on", start = d.get(`d${i}_start`), end = d.get(`d${i}_end`);
+    if (open && (!start || !end || timeToMin(end) <= timeToMin(start))) throw new AppError(`${DOW[i]}: o encerramento precisa ser depois da abertura.`);
+    days[i] = { open, start: start || "09:00", end: end || "18:00" };
+  }
+  if (!Object.values(days).some(x => x.open)) throw new AppError("Marque pelo menos um dia de atendimento.");
+  const breaks = [];
+  if (d.get("brk_on") === "on") {
+    const s = d.get("brk_start"), e = d.get("brk_end");
+    if (!s || !e || timeToMin(e) <= timeToMin(s)) throw new AppError("A pausa precisa terminar depois de começar.");
+    breaks.push({ start: s, end: e });
+  }
+  return { ...base, days, breaks, daysOff: base.daysOff || [] };
+}
+function syncDraft(f) { try { S.draft = readHoursLoose(f, S.draft); } catch (_) {} }
+function readHoursLoose(f, base) { // sem validar, para preservar edições ao re-renderizar
+  const d = new FormData(f), days = {};
+  for (let i = 0; i < 7; i++) days[i] = { open: d.get(`d${i}_open`) === "on", start: d.get(`d${i}_start`) || "09:00", end: d.get(`d${i}_end`) || "18:00" };
+  const breaks = d.get("brk_on") === "on" ? [{ start: d.get("brk_start") || "12:00", end: d.get("brk_end") || "13:00" }] : [];
+  return { ...base, days, breaks };
+}
+A["add-dayoff"] = el => {
+  const f = el.closest("form"), v = $("#dayoff-in", f).value; if (!v) throw new AppError("Escolha uma data.");
+  syncDraft(f); S.draft.daysOff = [...new Set([...(S.draft.daysOff || []), v])].sort();
+  $("#hours", f).outerHTML = hoursEditor(S.draft);
+};
+A["rm-dayoff"] = el => { const f = el.closest("form"); syncDraft(f); S.draft.daysOff = S.draft.daysOff.filter(d => d !== el.dataset.date); $("#hours", f).outerHTML = hoursEditor(S.draft); };
+
+const OB_TITLES = ["Dados profissionais", "Serviços", "Horários de atendimento", "Página pública"];
+function renderOnboarding() {
+  const st = S.ob.step, p = S.pro;
+  let body = "";
+  if (st === 1) body = `<form class="stack" data-form="ob1">
+      <label class="f">Seu nome<input class="in" name="name" required minlength="2" maxlength="80" value="${esc(p.name)}"></label>
+      <label class="f">Nome do espaço<input class="in" name="businessName" required minlength="2" maxlength="80" value="${esc(p.businessName)}" placeholder="Ex.: Studio Mariana Nails"></label>
+      <label class="f">Telefone<input class="in" name="phone" required inputmode="tel" maxlength="20" value="${esc(p.phone)}" placeholder="(11) 99999-9999"></label>
+      <label class="f">Descrição curta <span class="hint">aparece na sua página pública</span><textarea class="in" name="description" maxlength="300">${esc(p.description)}</textarea></label>
+      <button class="btn block" type="submit">Continuar</button></form>`;
+  if (st === 2) body = `<div class="stack">
+      ${activeServices().length ? `<div class="list">${activeServices().map(s => `<div class="item"><div class="grow"><b>${esc(s.name)}</b><div class="muted small">${s.durationMin} min · ${brl(s.price)}</div></div><button class="icon-btn" data-action="svc-del" data-id="${s.id}" aria-label="Remover ${esc(s.name)}">${icon("trash")}</button></div>`).join("")}</div>` : `<div class="empty"><div class="badge">${icon("sparkle")}</div><b>Nenhum serviço ainda</b><span>Cadastre ao menos um serviço para continuar.</span></div>`}
+      <form class="stack card flat" data-form="svc-add">${serviceFields()}<button class="btn soft" type="submit">${icon("plus")} Adicionar serviço</button></form>
+      <div class="row"><button class="btn ghost" data-action="ob-back">Voltar</button><button class="btn grow" data-action="ob2-next">Continuar</button></div></div>`;
+  if (st === 3) { S.draft ||= JSON.parse(JSON.stringify(S.avail || defaultAvail())); body = `<form class="stack" data-form="ob3">${hoursEditor(S.draft)}
+      <div class="row"><button type="button" class="btn ghost" data-action="ob-back">Voltar</button><button class="btn grow" type="submit">Continuar</button></div></form>`; }
+  if (st === 4) { const sug = p.slug || slugify(p.businessName || p.name); body = `<form class="stack" data-form="ob4">
+      <label class="f">Seu endereço público <span class="hint">letras minúsculas, números e hífen (3 a 30)</span>
+        <div class="row"><span class="muted small">?p=</span><input class="in" name="slug" required pattern="[a-z0-9\\-]{3,30}" value="${esc(sug)}" autocapitalize="none"></div></label>
+      <p class="small muted">Sua página ficará em <b>${esc(location.host + location.pathname)}?p=<span id="slug-prev">${esc(sug)}</span></b></p>
+      <div class="phone-frame">${publicMarkup({ pro: p, services: S.services.filter(s => s.active !== false), avail: S.draft || S.avail || defaultAvail(), preview: true })}</div>
+      <div class="row"><button type="button" class="btn ghost" data-action="ob-back">Voltar</button><button class="btn grow" type="submit">Finalizar e abrir o painel</button></div></form>`; }
+  $("#app").innerHTML = `<div class="wrap-narrow stack" style="gap:20px">
+    <div class="row between"><div class="logo"><i></i>NALI</div><button class="btn ghost sm" data-action="logout">Sair</button></div>
+    <div><p class="small muted">Etapa ${st} de 4</p><h1>${OB_TITLES[st - 1]}</h1><div class="steps" aria-hidden="true">${[1, 2, 3, 4].map(i => `<span class="${i <= st ? "on" : ""}"></span>`).join("")}</div></div>
+    <div class="card">${body}</div></div>`;
+  const sl = $("input[name=slug]"); if (sl) sl.addEventListener("input", () => { sl.value = slugify(sl.value.replace(/-$/, "") + (sl.value.endsWith("-") ? "-" : "")); $("#slug-prev").textContent = sl.value; });
+}
+async function saveStep(n, extra = {}) { await setDoc(ref("professionals", S.user.uid), { onboardingStep: n, updatedAt: serverTimestamp(), ...extra }, { merge: true }); Object.assign(S.pro, { onboardingStep: n }, extra); S.ob.step = n; }
+F.ob1 = async f => {
+  const d = Object.fromEntries(new FormData(f)); const phone = d.phone.trim();
+  if (digits(phone).length < 10) throw new AppError("Informe um telefone com DDD.");
+  await saveStep(Math.max(2, S.pro.onboardingStep || 1), { name: d.name.trim(), businessName: d.businessName.trim(), phone, description: d.description.trim(), timezone: tzOf() });
+  S.ob.step = 2; renderOnboarding();
+};
+A["ob-back"] = () => { S.ob.step = Math.max(1, S.ob.step - 1); renderOnboarding(); };
+A["ob2-next"] = async () => { if (!activeServices().length) throw new AppError("Cadastre pelo menos um serviço."); await saveStep(Math.max(3, S.pro.onboardingStep || 1)); renderOnboarding(); };
+F.ob3 = async f => {
+  const a = readHours(f, S.draft);
+  await setDoc(ref("availability", S.user.uid), { professionalId: S.user.uid, ...a, updatedAt: serverTimestamp() });
+  S.avail = a; await saveStep(Math.max(4, S.pro.onboardingStep || 1)); S.draft = null; renderOnboarding();
+};
+F.ob4 = async f => {
+  const slug = slugify(new FormData(f).get("slug"));
+  if (slug.length < 3) throw new AppError("O endereço precisa ter ao menos 3 caracteres.");
+  await claimSlug(S.user.uid, slug, S.pro.slug);
+  await setDoc(ref("professionals", S.user.uid), { onboardingDone: true, onboardingStep: 4, updatedAt: serverTimestamp() }, { merge: true });
+  Object.assign(S.pro, { slug, onboardingDone: true }); S.route = "home"; location.hash = "#/home"; toast("Tudo pronto! Sua página está no ar.", "ok"); renderShell();
+};
+
+/* ---------- Serviços (formulário compartilhado) ---------- */
+function serviceFields(s = {}) {
+  return `<label class="f">Nome do serviço<input class="in" name="name" required minlength="2" maxlength="80" value="${esc(s.name)}" placeholder="Ex.: Esmaltação em gel"></label>
+    <label class="f">Descrição <span class="hint">opcional</span><input class="in" name="description" maxlength="200" value="${esc(s.description)}"></label>
+    <div class="grid2 keep2"><label class="f">Preço (R$)<input class="in" name="price" type="number" min="0" max="100000" step="0.01" inputmode="decimal" required value="${s.price ?? ""}"></label>
+    <label class="f">Duração (min)<input class="in" name="durationMin" type="number" min="15" max="${MAX_DUR}" step="15" inputmode="numeric" required value="${s.durationMin ?? 60}"></label></div>`;
+}
+function readService(f) {
+  const d = Object.fromEntries(new FormData(f)), price = Number(d.price), dur = Number(d.durationMin);
+  if (!(price >= 0)) throw new AppError("Informe um preço válido.");
+  if (!Number.isInteger(dur) || dur < 15 || dur > MAX_DUR || dur % 15) throw new AppError(`A duração deve ser múltipla de 15 minutos, até ${MAX_DUR}.`);
+  return { name: d.name.trim(), description: (d.description || "").trim(), price: Math.round(price * 100) / 100, durationMin: dur };
+}
+F["svc-add"] = async f => {
+  const v = readService(f);
+  if (S.services.some(s => s.name.toLowerCase() === v.name.toLowerCase())) throw new AppError("Você já tem um serviço com esse nome.");
+  await setDoc(doc(col("services")), { professionalId: S.user.uid, ...v, active: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  f.reset(); toast("Serviço adicionado.", "ok");
+};
+F["svc-edit"] = async f => {
+  const id = f.dataset.id, v = readService(f);
+  if (S.services.some(s => s.id !== id && s.name.toLowerCase() === v.name.toLowerCase())) throw new AppError("Você já tem um serviço com esse nome.");
+  await updateDoc(ref("services", id), { ...v, updatedAt: serverTimestamp() }); closeModal(); toast("Serviço atualizado.", "ok");
+};
+A["svc-del"] = async el => { const s = S.services.find(x => x.id === el.dataset.id); if (!s) return; if (!(await confirmDialog("Remover serviço?", `“${s.name}” deixará de aparecer na sua página. Reservas já feitas são mantidas.`, "Remover", true))) return; await updateDoc(ref("services", s.id), { active: false, updatedAt: serverTimestamp() }).then(() => {}); toast("Serviço removido.", "ok"); };
+A["svc-edit"] = el => { const s = S.services.find(x => x.id === el.dataset.id); setModal(`<h3 style="margin-bottom:14px">Editar serviço</h3><form class="stack" data-form="svc-edit" data-id="${s.id}">${serviceFields(s)}<div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-action="close">Cancelar</button><button class="btn" type="submit">Salvar</button></div></form>`); };
+A["svc-restore"] = async el => { await updateDoc(ref("services", el.dataset.id), { active: true, updatedAt: serverTimestamp() }); toast("Serviço reativado.", "ok"); };
+A.close = () => closeModal();
+// no onboarding, serviços "removidos" (inativos) não aparecem
+const activeServices = () => S.services.filter(s => s.active !== false);
+
+/* ============================================================
+   9. APP DA PROFISSIONAL
+   ============================================================ */
+const NAV = [["home", "Início", "home"], ["agenda", "Agenda", "calendar"], ["requests", "Solicitações", "inbox"], ["services", "Serviços", "sparkle"], ["clients", "Clientes", "users"], ["space", "Meu espaço", "store"], ["settings", "Configurações", "settings"]];
+const pendingCount = () => S.bookings.filter(b => effStatus(b) === "pending").length;
+
+function renderShell() {
+  const y = window.scrollY, r = S.route, pc = pendingCount();
+  const link = ([k, l, i]) => `<a href="#/${k}" ${r === k ? 'aria-current="page"' : ""}>${icon(i)}<span>${l}</span>${k === "requests" && pc ? `<span class="dot">${pc}</span>` : ""}</a>`;
+  const mob = ["home", "agenda", "requests", "services"].map(k => NAV.find(n => n[0] === k));
+  $("#app").innerHTML = `<div class="shell">
+    <aside class="side"><div class="logo"><i></i>NALI</div><nav class="nav" aria-label="Principal">${NAV.map(link).join("")}<button data-action="logout" style="margin-top:auto">${icon("out")}<span>Sair</span></button></nav></aside>
+    <main class="main"><div class="top-m"><div class="logo"><i></i>NALI</div></div><div class="page" id="view">${VIEWS[r]()}</div></main>
+    <nav class="bottom" aria-label="Principal">${mob.map(([k, l, i]) => `<a href="#/${k}" ${r === k ? 'aria-current="page"' : ""}>${icon(i)}${l}${k === "requests" && pc ? `<span class="dot">${pc}</span>` : ""}</a>`).join("")}
+      <button data-action="more" ${["clients", "space", "settings"].includes(r) ? 'aria-current="page"' : ""}>${icon("more")}Mais</button></nav></div>`;
+  window.scrollTo(0, y);
+  if (VIEWS_MOUNT[r]) VIEWS_MOUNT[r]();
+}
+A.more = () => setModal(`<div class="nav stack" style="gap:4px">${["clients", "space", "settings"].map(k => { const n = NAV.find(x => x[0] === k); return `<a href="#/${k}" data-native="1" data-action="close">${icon(n[2])}${n[1]}</a>`; }).join("")}<button data-action="close-logout">${icon("out")}Sair</button></div>`);
+A["close-logout"] = () => { closeModal(); return A.logout(); };
+document.addEventListener("click", e => { const a = e.target.closest("#modal .nav a"); if (a) { e.stopPropagation(); closeModal(); location.hash = a.getAttribute("href"); } }, true);
+window.addEventListener("hashchange", () => { if (!S.user || !S.pro?.onboardingDone) return; const r = location.hash.replace("#/", ""); if (VIEWS[r]) { S.route = r; renderShell(); window.scrollTo(0, 0); } });
+
+const emptyState = (ic, title, text, cta = "") => `<div class="empty"><div class="badge">${icon(ic)}</div><b>${title}</b><span>${text}</span>${cta}</div>`;
+const chip = s => `<span class="chip ${s}">${STATUS[s] || s}</span>`;
+const bookRow = (b, opts = {}) => { const s = effStatus(b); return `<div class="item"><div class="grow"><b>${esc(b.customerName)}</b><div class="muted small">${esc(b.serviceName)} · ${fmtShort(b.date)} às ${minToTime(b.startMin)}</div></div>${opts.noChip ? "" : chip(s)}<button class="icon-btn" data-action="bk-open" data-id="${b.id}" aria-label="Abrir">${icon("right")}</button></div>`; };
+
+const VIEWS = {}, VIEWS_MOUNT = {};
+
+/* ---------- Início ---------- */
+VIEWS.home = () => {
+  const t = today(), p = S.pro, first = (p.name || "").split(" ")[0] || "";
+  const live = S.bookings.filter(b => !["rejected", "cancelled", "expired"].includes(effStatus(b)));
+  const todayN = S.bookings.filter(b => b.date === t && ["confirmed", "completed"].includes(b.status)).length;
+  const monthKey = t.slice(0, 7), doneM = S.bookings.filter(b => b.status === "completed" && b.date.startsWith(monthKey)).length;
+  const nowM = nowIn(tzOf()).min;
+  const next = S.bookings.filter(b => b.status === "confirmed" && (b.date > t || (b.date === t && b.startMin + b.durationMin > nowM))).slice(0, 5);
+  const h = new Date().getHours(), greet = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+  return `<div><h1>${greet}, ${esc(first)}</h1><p class="muted">${fmtLong(t)}</p></div>
+    ${pendingCount() ? `<div class="banner">Você tem ${pendingCount()} solicitaç${pendingCount() > 1 ? "ões" : "ão"} aguardando resposta. <a href="#/requests">Ver agora</a></div>` : ""}
+    <div class="stats">
+      <div class="stat"><div class="n">${todayN}</div><div class="muted small">Agendamentos hoje</div></div>
+      <div class="stat"><div class="n">${pendingCount()}</div><div class="muted small">Solicitações pendentes</div></div>
+      <div class="stat"><div class="n">${S.customers.length}</div><div class="muted small">Clientes</div></div>
+      <div class="stat"><div class="n">${doneM}</div><div class="muted small">Concluídos no mês</div></div></div>
+    <div class="card"><div class="row between" style="margin-bottom:6px"><h3>Próximos agendamentos</h3><a class="small" href="#/agenda">Ver agenda</a></div>
+      ${next.length ? `<div class="list">${next.map(b => bookRow(b, { noChip: true })).join("")}</div>` : emptyState("calendar", "Nenhum agendamento por vir", live.length ? "Quando você confirmar solicitações, elas aparecem aqui." : "Compartilhe o link da sua página para receber as primeiras solicitações.", `<a class="btn soft sm" href="#/space">Ver meu link</a>`)}</div>
+    <div><h3 style="margin-bottom:10px">Atalhos</h3><div class="grid2 keep">
+      <a class="btn soft" href="#/requests">${icon("inbox")} Solicitações</a><a class="btn soft" href="#/agenda">${icon("calendar")} Agenda</a>
+      <a class="btn soft" href="#/services">${icon("sparkle")} Serviços</a><a class="btn soft" href="#/space">${icon("copy")} Copiar meu link</a></div></div>`;
+};
+
+/* ---------- Solicitações ---------- */
+function timeLeft(b) { const ms = b.expiresAt.toMillis() - Date.now(); if (ms <= 0) return "expirada"; const h = Math.floor(ms / 3.6e6), m = Math.floor(ms % 3.6e6 / 6e4); return h ? `expira em ${h}h${pad(m)}` : `expira em ${m} min`; }
+VIEWS.requests = () => {
+  const tab = S.reqTab, pend = S.bookings.filter(b => effStatus(b) === "pending"), hist = S.bookings.filter(b => effStatus(b) !== "pending").slice().reverse();
+  const list = tab === "pending" ? pend : hist;
+  return `<div class="row between wrap"><h1>Solicitações</h1><div class="tabs" role="group"><button data-action="req-tab" data-tab="pending" aria-pressed="${tab === "pending"}">Pendentes ${pend.length ? `(${pend.length})` : ""}</button><button data-action="req-tab" data-tab="hist" aria-pressed="${tab === "hist"}">Histórico</button></div></div>
+    ${list.length ? `<div class="stack">${list.map(b => { const s = effStatus(b); return `<div class="card stack" style="gap:10px"><div class="row between"><b>${esc(b.customerName)}</b>${chip(s)}</div>
+      <div class="muted small">${esc(b.serviceName)} · ${brl(b.servicePrice)} · ${b.durationMin} min<br>${fmtLong(b.date)} às ${minToTime(b.startMin)}</div>
+      <div class="row small"><a href="tel:${digits(b.customerPhone)}" class="row" style="gap:6px">${icon("phone")} ${fmtPhone(b.customerPhone)}</a>${s === "pending" ? `<span class="muted">· ${timeLeft(b)}</span>` : ""}</div>
+      ${s === "pending" ? `<div class="row"><button class="btn danger grow" data-action="bk-reject" data-id="${b.id}">Recusar</button><button class="btn grow" data-action="bk-accept" data-id="${b.id}">Aceitar</button></div>` : `<div><button class="btn ghost sm" data-action="bk-open" data-id="${b.id}">Detalhes</button></div>`}</div>`; }).join("")}</div>`
+    : emptyState("inbox", tab === "pending" ? "Nenhuma solicitação pendente" : "Histórico vazio", tab === "pending" ? "Novas solicitações da sua página pública aparecem aqui." : "Solicitações respondidas ficarão registradas aqui.")}`;
+};
+A["req-tab"] = el => { S.reqTab = el.dataset.tab; renderShell(); };
+const bk = id => S.bookings.find(b => b.id === id);
+A["bk-accept"] = async el => {
+  const b = bk(el.dataset.id); if (!b) return;
+  if (!(await confirmDialog("Aceitar solicitação?", `${b.customerName} · ${b.serviceName} · ${fmtShort(b.date)} às ${minToTime(b.startMin)}. O horário será confirmado na sua agenda.`, "Aceitar"))) return;
+  await confirmBooking(b); closeModal(); toast("Agendamento confirmado.", "ok");
+};
+A["bk-reject"] = async el => { const b = bk(el.dataset.id); if (!b || !(await confirmDialog("Recusar solicitação?", "O horário será liberado e a cliente verá que a solicitação foi recusada.", "Recusar", true))) return; await releaseBooking(b, "rejected"); closeModal(); toast("Solicitação recusada.", "ok"); };
+A["bk-cancel"] = async el => { const b = bk(el.dataset.id); if (!b || !(await confirmDialog("Cancelar agendamento?", "O horário será liberado para novas reservas.", "Cancelar agendamento", true))) return; await releaseBooking(b, "cancelled"); closeModal(); toast("Agendamento cancelado.", "ok"); };
+A["bk-done"] = async el => { const b = bk(el.dataset.id); if (!b || !(await confirmDialog("Marcar como concluído?", "O atendimento será contabilizado no histórico da cliente.", "Concluir"))) return; await completeBooking(b); closeModal(); toast("Atendimento concluído.", "ok"); };
+A["bk-open"] = el => {
+  const b = bk(el.dataset.id); if (!b) return; const s = effStatus(b);
+  setModal(`<div class="row between"><h3>${esc(b.customerName)}</h3>${chip(s)}</div>
+    <div class="stack" style="gap:8px;margin:14px 0"><div>${esc(b.serviceName)} · ${brl(b.servicePrice)}</div><div class="muted">${fmtLong(b.date)}, ${minToTime(b.startMin)}–${minToTime(b.startMin + b.durationMin)}</div>
+    <a href="tel:${digits(b.customerPhone)}" class="row" style="gap:6px">${icon("phone")} ${fmtPhone(b.customerPhone)}</a></div>
+    <div class="row wrap" style="justify-content:flex-end"><button class="btn ghost" data-action="close">Fechar</button>
+    ${s === "pending" ? `<button class="btn danger" data-action="bk-reject" data-id="${b.id}">Recusar</button><button class="btn" data-action="bk-accept" data-id="${b.id}">Aceitar</button>` : ""}
+    ${s === "confirmed" ? `<button class="btn danger" data-action="bk-cancel" data-id="${b.id}">Cancelar</button><button class="btn" data-action="bk-done" data-id="${b.id}">Concluir</button>` : ""}</div>`);
+};
+
+/* ---------- Serviços ---------- */
+VIEWS.services = () => {
+  const act = activeServices(), off = S.services.filter(s => s.active === false);
+  return `<div class="row between"><h1>Serviços</h1><button class="btn" data-action="svc-new">${icon("plus")} Novo</button></div>
+    ${act.length ? `<div class="card"><div class="list">${act.map(s => `<div class="item"><div class="grow"><b>${esc(s.name)}</b>${s.description ? `<div class="muted small">${esc(s.description)}</div>` : ""}<div class="muted small">${s.durationMin} min · ${brl(s.price)}</div></div>
+      <button class="icon-btn" data-action="svc-edit" data-id="${s.id}" aria-label="Editar ${esc(s.name)}">${icon("edit")}</button><button class="icon-btn" data-action="svc-del" data-id="${s.id}" aria-label="Remover ${esc(s.name)}">${icon("trash")}</button></div>`).join("")}</div></div>`
+      : emptyState("sparkle", "Nenhum serviço ativo", "Sem serviços, sua página pública não tem o que oferecer.", `<button class="btn soft sm" data-action="svc-new">Cadastrar serviço</button>`)}
+    ${off.length ? `<div class="card flat"><h3 style="margin-bottom:6px">Removidos</h3><div class="list">${off.map(s => `<div class="item"><div class="grow muted">${esc(s.name)}</div><button class="btn ghost sm" data-action="svc-restore" data-id="${s.id}">Reativar</button></div>`).join("")}</div></div>` : ""}`;
+};
+A["svc-new"] = () => setModal(`<h3 style="margin-bottom:14px">Novo serviço</h3><form class="stack" data-form="svc-add-modal">${serviceFields()}<div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-action="close">Cancelar</button><button class="btn" type="submit">Salvar</button></div></form>`);
+F["svc-add-modal"] = async f => { await F["svc-add"](f); closeModal(); };
+
+/* ---------- Clientes ---------- */
+const bookingsOfCustomer = c => S.bookings.filter(b => digits(b.customerPhone) === digits(c.phone));
+function clientRows(q = "") {
+  const qq = q.trim().toLowerCase(), list = S.customers.filter(c => !qq || c.name.toLowerCase().includes(qq) || digits(c.phone).includes(digits(qq) || "§"));
+  if (!list.length) return emptyState("users", S.customers.length ? "Nenhuma cliente encontrada" : "Ainda não há clientes", S.customers.length ? "Tente outro nome ou telefone." : "Clientes aparecem aqui quando você confirma o primeiro agendamento delas.");
+  return `<div class="list">${list.map(c => { const bs = bookingsOfCustomer(c), done = bs.filter(b => b.status === "completed").length;
+    return `<div class="item"><div class="grow"><b>${esc(c.name)}</b><div class="muted small">${fmtPhone(c.phone)} · desde ${fmtShort(c.firstBookingDate)}</div></div><span class="chip">${done} atendimento${done === 1 ? "" : "s"}</span><button class="icon-btn" data-action="cust-open" data-id="${c.id}" aria-label="Histórico de ${esc(c.name)}">${icon("right")}</button></div>`; }).join("")}</div>`;
+}
+VIEWS.clients = () => `<h1>Clientes</h1><input class="in" id="cq" type="search" placeholder="Buscar por nome ou telefone" aria-label="Buscar clientes"><div class="card" id="clist">${clientRows()}</div>`;
+VIEWS_MOUNT.clients = () => { $("#cq").addEventListener("input", e => { $("#clist").innerHTML = clientRows(e.target.value); }); };
+A["cust-open"] = el => {
+  const c = S.customers.find(x => x.id === el.dataset.id), bs = bookingsOfCustomer(c).slice().reverse();
+  setModal(`<h3>${esc(c.name)}</h3><p class="muted small" style="margin:4px 0 12px">${fmtPhone(c.phone)} · primeiro agendamento em ${fmtShort(c.firstBookingDate)}</p>
+    <h4 style="margin-bottom:4px">Histórico (${bs.length})</h4><div class="list">${bs.map(b => `<div class="item"><div class="grow"><b>${esc(b.serviceName)}</b><div class="muted small">${fmtShort(b.date)} às ${minToTime(b.startMin)}</div></div>${chip(effStatus(b))}</div>`).join("") || `<span class="muted">Sem reservas.</span>`}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-action="close">Fechar</button></div>`);
+};
+
+/* ---------- Meu espaço ---------- */
+VIEWS.space = () => {
+  const p = S.pro, url = publicUrl(p.slug || "");
+  return `<h1>Meu espaço</h1>
+    <div class="card stack"><h3>Link da sua página</h3><div class="copybox"><span class="grow small">${esc(url)}</span><button class="btn soft sm" data-action="copy-link">${icon("copy")} Copiar</button></div>
+      <a class="btn ghost sm" style="align-self:flex-start" target="_blank" rel="noopener" data-action="noop" href="${esc(url)}">${icon("ext")} Abrir página pública</a></div>
+    <div class="card"><form class="stack" data-form="space"><h3>Dados do espaço</h3>
+      <div class="grid2"><label class="f">Seu nome<input class="in" name="name" required minlength="2" maxlength="80" value="${esc(p.name)}"></label>
+      <label class="f">Nome do espaço<input class="in" name="businessName" required minlength="2" maxlength="80" value="${esc(p.businessName)}"></label></div>
+      <label class="f">Telefone<input class="in" name="phone" required inputmode="tel" maxlength="20" value="${esc(p.phone)}"></label>
+      <label class="f">Descrição<textarea class="in" name="description" maxlength="300">${esc(p.description)}</textarea></label>
+      <label class="f">Identificador público <span class="hint">alterar muda o link; o antigo deixa de funcionar</span><input class="in" name="slug" required pattern="[a-z0-9\\-]{3,30}" value="${esc(p.slug)}" autocapitalize="none"></label>
+      <button class="btn" type="submit" style="align-self:flex-start">Salvar alterações</button></form></div>
+    <div class="stack"><h3>Prévia da página de agendamento</h3><div class="phone-frame">${publicMarkup({ pro: p, services: activeServices(), avail: S.avail || defaultAvail(), preview: true })}</div></div>`;
+};
+A.noop = () => {}; // links externos: não bloqueia o padrão (target=_blank)
+document.addEventListener("click", e => { const a = e.target.closest('a[data-action="noop"]'); if (a) e.stopPropagation(); }, true);
+A["copy-link"] = async () => { await copyText(publicUrl(S.pro.slug)); toast("Link copiado.", "ok"); };
+async function copyText(t) { try { await navigator.clipboard.writeText(t); } catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); if (!ok) throw new AppError("Não foi possível copiar. Copie manualmente."); } }
+F.space = async f => {
+  const d = Object.fromEntries(new FormData(f)), slug = slugify(d.slug);
+  if (digits(d.phone).length < 10) throw new AppError("Informe um telefone com DDD.");
+  if (slug.length < 3) throw new AppError("O identificador precisa ter ao menos 3 caracteres.");
+  const old = S.pro.slug;
+  if (slug !== old) await claimSlug(S.user.uid, slug, old);
+  const v = { name: d.name.trim(), businessName: d.businessName.trim(), phone: d.phone.trim(), description: d.description.trim(), updatedAt: serverTimestamp() };
+  await setDoc(ref("professionals", S.user.uid), v, { merge: true });
+  Object.assign(S.pro, v, { slug }); toast("Dados salvos.", "ok"); renderShell();
+};
+
+/* ---------- Configurações ---------- */
+VIEWS.settings = () => {
+  S.draft = S.draft || JSON.parse(JSON.stringify(S.avail || defaultAvail())); const a = S.draft;
+  return `<h1>Configurações</h1>
+    <div class="card"><form class="stack" data-form="settings"><h3>Horários de funcionamento</h3>${hoursEditor(a)}
+      <h3 style="margin-top:8px">Regras de agendamento</h3>
+      <div class="grid2"><label class="f">Antecedência mínima (horas)<input class="in" type="number" name="minNotice" min="0" max="720" step="1" required value="${a.minNoticeHours ?? 2}"></label>
+      <label class="f">Prazo para responder solicitações (horas)<input class="in" type="number" name="expiry" min="1" max="168" step="1" required value="${a.pendingExpiryHours ?? 24}"></label></div>
+      <p class="small muted">Solicitações não respondidas dentro do prazo expiram e o horário é liberado.</p>
+      <button class="btn" type="submit" style="align-self:flex-start">Salvar configurações</button></form></div>
+    <div class="card stack"><h3>Conta</h3><div class="muted">${esc(S.user.email)}</div>
+      <div class="row wrap"><button class="btn ghost sm" data-action="pw-reset">Enviar link para trocar a senha</button><button class="btn danger sm" data-action="logout">Sair da conta</button></div></div>`;
+};
+F.settings = async f => {
+  const base = { ...S.draft }, a = readHours(f, base), d = new FormData(f);
+  const mn = Number(d.get("minNotice")), ex = Number(d.get("expiry"));
+  if (!Number.isInteger(mn) || mn < 0 || mn > 720) throw new AppError("Antecedência mínima inválida.");
+  if (!Number.isInteger(ex) || ex < 1 || ex > 168) throw new AppError("O prazo deve ser de 1 a 168 horas.");
+  a.minNoticeHours = mn; a.pendingExpiryHours = ex;
+  await setDoc(ref("availability", S.user.uid), { professionalId: S.user.uid, ...a, updatedAt: serverTimestamp() });
+  S.avail = a; S.draft = null; toast("Configurações salvas.", "ok"); renderShell();
+};
+A["pw-reset"] = async () => { await sendPasswordResetEmail(auth, S.user.email); toast("Enviamos o link para o seu e-mail.", "ok"); };
+
+/* ---------- Agenda ---------- */
+const evMeta = b => `<b>${minToTime(b.startMin)}</b> ${esc(b.customerName)} <span class="muted small">· ${esc(b.serviceName)}</span>`;
+const agBookings = date => S.bookings.filter(b => b.date === date && ["pending", "confirmed", "completed", "cancelled"].includes(effStatus(b)));
+function agLabel() {
+  const { view, date } = S.ag;
+  if (view === "day") return fmtLong(date);
+  if (view === "week") { const s = weekStart(date); return `${fmtShort(s)} – ${fmtShort(addDays(s, 6))}`; }
+  return parseDate(date).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+}
+const weekStart = d => addDays(d, -dowOf(d));
+function dayTimeline(date) {
+  const cfg = dayConfig(S.avail, date), items = [];
+  agBookings(date).forEach(b => items.push({ type: "bk", start: b.startMin, end: b.startMin + b.durationMin, b }));
+  S.blocks.filter(x => x.date === date).forEach(x => items.push({ type: "block", start: x.startMin, end: x.endMin, x }));
+  const brk = cfg && (S.avail.breaks || [])[0]; if (brk) items.push({ type: "pause", start: timeToMin(brk.start), end: timeToMin(brk.end) });
+  items.sort((a, b) => a.start - b.start);
+  const out = []; let cur = cfg ? timeToMin(cfg.start) : (items[0]?.start ?? 0); const close = cfg ? timeToMin(cfg.end) : 0;
+  items.forEach(it => { if (cfg && it.start > cur) out.push({ type: "free", start: cur, end: it.start }); out.push(it); cur = Math.max(cur, it.end); });
+  if (cfg && cur < close) out.push({ type: "free", start: cur, end: close });
+  return { out, cfg };
+}
+VIEWS.agenda = () => {
+  const { view, date } = S.ag; let body = "";
+  if (view === "day") {
+    const { out, cfg } = dayTimeline(date);
+    body = `<div class="tl">${!cfg ? `<div class="banner">Dia sem atendimento${(S.avail?.daysOff || []).includes(date) ? " (folga cadastrada)" : ""}.</div>` : ""}
+      ${out.map(s => { const t = `<div class="t">${minToTime(s.start)}</div>`;
+        if (s.type === "free") return `<div class="seg">${t}<div class="free"><span>Disponível · ${minToTime(s.start)}–${minToTime(s.end)}</span><button class="btn ghost sm" data-action="blk-new" data-date="${date}" data-start="${s.start}" data-end="${s.end}">${icon("lock")} Bloquear</button></div></div>`;
+        if (s.type === "pause") return `<div class="seg">${t}<div class="free pause">Pausa · ${minToTime(s.start)}–${minToTime(s.end)}</div></div>`;
+        if (s.type === "block") return `<div class="seg">${t}<div class="ev block"><div class="row between"><span><b>Bloqueado</b> ${minToTime(s.start)}–${minToTime(s.end)}<br><span class="muted small">${esc(s.x.note || "Sem observação")}</span></span><button class="btn ghost sm" data-action="blk-del" data-id="${s.x.id}">Liberar</button></div></div></div>`;
+        const st = effStatus(s.b); return `<div class="seg">${t}<button class="ev ${st}" data-action="bk-open" data-id="${s.b.id}"><div class="row between">${evMeta(s.b)}${chip(st)}</div><div class="muted small">${minToTime(s.start)}–${minToTime(s.end)}</div></button></div>`; }).join("")}
+      ${!out.length && cfg ? "" : ""}</div>${agBookings(date).length || S.blocks.some(x => x.date === date) ? "" : (cfg ? `<p class="muted small center">Nenhum agendamento neste dia.</p>` : "")}
+      <div><button class="btn soft sm" data-action="blk-new" data-date="${date}">${icon("lock")} Bloquear horário</button></div>`;
+  } else if (view === "week") {
+    const s = weekStart(date), t = today();
+    body = `<div class="week">${Array.from({ length: 7 }, (_, i) => { const d = addDays(s, i), items = agBookings(d), bl = S.blocks.filter(x => x.date === d);
+      return `<div class="wcol ${d === t ? "today" : ""}"><h4 data-action="ag-day" data-date="${d}" tabindex="0" role="button">${fmtShort(d)}</h4>
+        ${items.map(b => `<button class="ev ${effStatus(b)}" data-action="bk-open" data-id="${b.id}">${evMeta(b)}</button>`).join("")}
+        ${bl.map(x => `<div class="ev block">${minToTime(x.startMin)}–${minToTime(x.endMin)} bloqueado</div>`).join("")}
+        ${!items.length && !bl.length ? `<span class="muted small">${dayConfig(S.avail, d) ? "Livre" : "Sem atendimento"}</span>` : ""}</div>`; }).join("")}</div>`;
+  } else {
+    const first = date.slice(0, 7) + "-01", lead = dowOf(first), n = new Date(+first.slice(0, 4), +first.slice(5, 7), 0).getDate(), t = today();
+    body = `<div class="month">${["D", "S", "T", "Q", "Q", "S", "S"].map(x => `<div class="h">${x}</div>`).join("")}
+      ${Array.from({ length: lead }, () => `<div class="mcell empty-c"></div>`).join("")}
+      ${Array.from({ length: n }, (_, i) => { const d = `${first.slice(0, 8)}${pad(i + 1)}`, items = agBookings(d).filter(b => ["pending", "confirmed"].includes(effStatus(b)));
+        return `<button class="mcell ${d === t ? "today" : ""} ${dayConfig(S.avail, d) ? "" : "off"}" data-action="ag-day" data-date="${d}" aria-label="${fmtLong(d)}: ${items.length} agendamentos">${i + 1}<span class="dots">${items.slice(0, 3).map(b => `<i class="${b.status === "pending" ? "p" : ""}"></i>`).join("")}</span></button>`; }).join("")}</div>
+      <p class="small muted"><span style="color:var(--ok)">●</span> confirmado &nbsp; <span style="color:#D79A2B">●</span> pendente</p>`;
+  }
+  return `<div class="ag-head"><h1>Agenda</h1><div class="tabs" role="group">${["day", "week", "month"].map(v => `<button data-action="ag-view" data-v="${v}" aria-pressed="${view === v}">${{ day: "Dia", week: "Semana", month: "Mês" }[v]}</button>`).join("")}</div></div>
+    <div class="row between"><div class="row"><button class="icon-btn" data-action="ag-nav" data-n="-1" aria-label="Anterior">${icon("left")}</button><button class="icon-btn" data-action="ag-nav" data-n="1" aria-label="Próximo">${icon("right")}</button><b style="text-transform:capitalize">${agLabel()}</b></div><button class="btn ghost sm" data-action="ag-today">Hoje</button></div>
+    <div class="card" style="padding:14px">${body}</div>
+    <p class="small muted">Tons: pendente · confirmado · concluído · cancelado. Horários bloqueados não ficam disponíveis na página pública.</p>`;
+};
+A["ag-view"] = el => { S.ag.view = el.dataset.v; renderShell(); };
+A["ag-today"] = () => { S.ag.date = today(); renderShell(); };
+A["ag-day"] = el => { S.ag.date = el.dataset.date; S.ag.view = "day"; renderShell(); };
+A["ag-nav"] = el => {
+  const n = Number(el.dataset.n), { view, date } = S.ag;
+  if (view === "day") S.ag.date = addDays(date, n); else if (view === "week") S.ag.date = addDays(date, 7 * n);
+  else { const d = parseDate(date); d.setDate(1); d.setMonth(d.getMonth() + n); S.ag.date = dateStr(d); }
+  renderShell();
+};
+A["blk-new"] = el => {
+  const date = el.dataset.date, s = el.dataset.start ? Number(el.dataset.start) : 9 * 60, e = el.dataset.end ? Number(el.dataset.end) : s + 60;
+  setModal(`<h3 style="margin-bottom:14px">Bloquear horário</h3><form class="stack" data-form="blk">
+    <label class="f">Data<input class="in" type="date" name="date" required value="${date}" min="${today()}"></label>
+    <div class="grid2 keep2"><label class="f">Início<input class="in" type="time" name="start" step="900" required value="${minToTime(s)}"></label><label class="f">Fim<input class="in" type="time" name="end" step="900" required value="${minToTime(e)}"></label></div>
+    <label class="f">Observação <span class="hint">opcional</span><input class="in" name="note" maxlength="80" placeholder="Ex.: consulta médica"></label>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-action="close">Cancelar</button><button class="btn" type="submit">Bloquear</button></div></form>`);
+};
+F.blk = async f => {
+  const d = Object.fromEntries(new FormData(f)), s = timeToMin(d.start), e = timeToMin(d.end);
+  if (s % 15 || e % 15) throw new AppError("Use horários em intervalos de 15 minutos.");
+  await createBlock({ date: d.date, startMin: s, endMin: e, note: d.note.trim() }); closeModal(); toast("Horário bloqueado.", "ok");
+};
+A["blk-del"] = async el => { const bl = S.blocks.find(x => x.id === el.dataset.id); if (!bl || !(await confirmDialog("Liberar horário?", "O período volta a ficar disponível para reservas.", "Liberar"))) return; await removeBlock(bl); toast("Horário liberado.", "ok"); };
+
+/* ============================================================
+   10. PÁGINA PÚBLICA (cliente, sem login)
+   ============================================================ */
+const slugParam = new URLSearchParams(location.search).get("p");
+const statusParam = new URLSearchParams(location.search).get("s");
+const PUB = { slug: slugParam, state: "loading", pro: null, avail: null, services: [], svc: null, date: null, slots: [], loadingSlots: false, start: null, done: null };
+
+/** Marcação da página pública (usada também na prévia da profissional). */
+function publicMarkup({ pro, services, avail, preview = false }) {
+  const hours = [1, 2, 3, 4, 5, 6, 0].filter(i => avail?.days?.[i]?.open).map(i => `<div class="row between small"><span>${DOW[i]}</span><span class="muted">${avail.days[i].start}–${avail.days[i].end}</span></div>`).join("");
+  const mine = preview ? [] : JSON.parse(localStorage.getItem("nali_" + PUB.slug) || "[]");
+  return `<div class="pub">
+    <div class="pub-hero"><div class="avatar" aria-hidden="true">${esc((pro.businessName || pro.name || "N").charAt(0).toUpperCase())}</div>
+      <h1>${esc(pro.businessName || "Meu espaço")}</h1><div class="muted">com ${esc(pro.name || "")}</div>${pro.description ? `<p style="margin-top:6px">${esc(pro.description)}</p>` : ""}</div>
+    <div class="card"><h2 style="margin-bottom:4px">Serviços</h2>
+      ${services.length ? services.map(s => `<div class="svc"><div class="grow"><b>${esc(s.name)}</b>${s.description ? `<div class="muted small">${esc(s.description)}</div>` : ""}<div class="muted small">${icon("clock").replace('class="ic"', 'class="ic" style="width:14px;height:14px;vertical-align:-2px"')} ${s.durationMin} min · <b style="color:var(--text)">${brl(s.price)}</b></div></div>
+        <button class="btn sm" ${preview ? "tabindex=-1" : `data-action="pub-pick" data-id="${s.id}"`}>Agendar</button></div>`).join("") : `<p class="muted" style="padding:14px 0">Nenhum serviço disponível no momento.</p>`}</div>
+    ${hours ? `<div class="card stack" style="gap:8px"><h3>Horário de atendimento</h3>${hours}</div>` : ""}
+    ${mine.length ? `<div class="card stack" style="gap:8px"><h3>Minhas solicitações neste aparelho</h3>${mine.map(t => `<a href="?p=${esc(PUB.slug)}&s=${esc(t)}">Ver status da solicitação …${esc(t.slice(-5))}</a>`).join("")}</div>` : ""}
+    <p class="center small muted">Agendamento por <b>NALI</b></p></div>`;
+}
+function renderPublic() {
+  if (PUB.state === "loading") return loadingScreen("Carregando página…");
+  if (PUB.state === "notfound") { $("#app").innerHTML = `<div class="auth"><div class="box card center stack"><div class="logo" style="justify-content:center"><i></i>NALI</div><h2>Página não encontrada</h2><p class="muted">Confira o link com a profissional.</p></div></div>`; return; }
+  if (PUB.state === "error") { $("#app").innerHTML = `<div class="auth"><div class="box card center stack"><h2>Sem conexão</h2><p class="muted">Não foi possível carregar a página.</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div></div>`; return; }
+  if (PUB.state === "status") return renderStatusPage();
+  $("#app").innerHTML = publicMarkup(PUB);
+}
+async function loadPublic() {
+  try {
+    const s = await getDoc(ref("slugs", PUB.slug));
+    if (!s.exists()) { PUB.state = "notfound"; return renderPublic(); }
+    const pid = s.data().professionalId;
+    const [p, a, sv] = await Promise.all([getDoc(ref("professionals", pid)), getDoc(ref("availability", pid)), getDocs(query(col("services"), where("professionalId", "==", pid), where("active", "==", true)))]);
+    if (!p.exists() || !p.data().onboardingDone || !a.exists()) { PUB.state = "notfound"; return renderPublic(); }
+    PUB.pro = { id: pid, ...p.data() }; PUB.avail = a.data();
+    PUB.services = sv.docs.map(d => ({ id: d.id, ...d.data() })).sort((x, y) => x.name.localeCompare(y.name));
+    document.title = `${PUB.pro.businessName} — Agendamento`;
+    PUB.state = statusParam ? "status" : "page"; renderPublic();
+  } catch (e) { console.error(e); PUB.state = "error"; renderPublic(); }
+}
+const ptz = () => PUB.pro?.timezone || "America/Sao_Paulo";
+function sheetHeader() { const s = PUB.svc; return `<div class="row between" style="margin-bottom:12px"><div><h3>${esc(s.name)}</h3><div class="muted small">${s.durationMin} min · ${brl(s.price)}</div></div><button class="icon-btn" data-action="close" aria-label="Fechar">${icon("x")}</button></div>`; }
+function renderBookingSheet() {
+  if (PUB.done) {
+    const link = `${location.origin}${location.pathname}?p=${PUB.slug}&s=${PUB.done}`;
+    return setModal(`<div class="stack center" style="align-items:center"><div class="empty" style="padding:6px"><div class="badge">${icon("check")}</div></div><h3>Solicitação enviada!</h3>
+      <p class="muted">${esc(PUB.pro.name)} vai analisar e responder. Guarde o link abaixo para consultar o status — a solicitação expira se não for respondida no prazo.</p>
+      <div class="copybox" style="width:100%"><span class="grow small">${esc(link)}</span><button class="btn soft sm" data-action="pub-copy" data-link="${esc(link)}">Copiar</button></div>
+      <a class="btn block" href="${esc(link)}">Ver status</a><button class="btn ghost block" data-action="close-reload">Fechar</button></div>`);
+  }
+  const t = nowIn(ptz()).date;
+  const days = Array.from({ length: 30 }, (_, i) => addDays(t, i));
+  const sel = PUB.start != null;
+  setModal(`${sheetHeader()}
+    <b class="small">1. Escolha o dia</b><div class="days" role="group">${days.map(d => { const open = !!dayConfig(PUB.avail, d), dt = parseDate(d); return `<button class="day" data-action="pub-day" data-date="${d}" aria-pressed="${PUB.date === d}" ${open ? "" : "disabled"}><small>${dt.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "")}</small><b>${dt.getDate()}</b><small>${dt.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "")}</small></button>`; }).join("")}</div>
+    ${PUB.date ? `<b class="small">2. Escolha o horário</b><div style="margin:8px 0 14px">${PUB.loadingSlots ? `<div class="skeleton" style="width:70%"></div>` : PUB.slots.length ? `<div class="times">${PUB.slots.map(s => `<button class="time" data-action="pub-time" data-min="${s}" aria-pressed="${PUB.start === s}">${minToTime(s)}</button>`).join("")}</div>` : `<p class="muted">Sem horários livres neste dia. Tente outra data.</p>`}</div>` : ""}
+    ${sel ? `<form class="stack" data-form="pub-book"><b class="small">3. Seus dados</b>
+      <label class="f">Nome<input class="in" name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
+      <label class="f">Telefone (com DDD)<input class="in" name="phone" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(11) 99999-9999"></label>
+      <p class="small muted">${fmtLong(PUB.date)} às ${minToTime(PUB.start)}. Sua solicitação será analisada pela profissional.</p>
+      <button class="btn block" type="submit">Enviar solicitação</button></form>` : ""}`);
+}
+A["pub-pick"] = el => { PUB.svc = PUB.services.find(s => s.id === el.dataset.id); PUB.date = null; PUB.start = null; PUB.slots = []; PUB.done = null; renderBookingSheet(); };
+A["pub-day"] = async el => {
+  PUB.date = el.dataset.date; PUB.start = null; PUB.loadingSlots = true; renderBookingSheet();
+  try { const locks = await fetchLocks(PUB.pro.id, PUB.date); PUB.slots = computeSlots({ date: PUB.date, durationMin: PUB.svc.durationMin, avail: PUB.avail, locks, tz: ptz() }); }
+  finally { PUB.loadingSlots = false; renderBookingSheet(); }
+};
+A["pub-time"] = el => { PUB.start = Number(el.dataset.min); renderBookingSheet(); setTimeout(() => $("#modal input[name=name]")?.focus(), 50); };
+A["pub-copy"] = async el => { await copyText(el.dataset.link); toast("Link copiado.", "ok"); };
+A["close-reload"] = () => { closeModal(); PUB.done = null; renderPublic(); };
+F["pub-book"] = async f => {
+  const d = Object.fromEntries(new FormData(f)), name = d.name.trim(), phone = digits(d.phone), pid = PUB.pro.id, svc = PUB.svc, date = PUB.date, start = PUB.start;
+  if (name.length < 2) throw new AppError("Informe seu nome.");
+  if (phone.length < 10 || phone.length > 13) throw new AppError("Informe um telefone válido com DDD.");
+  // revalida a disponibilidade com dados frescos
+  const locks = await fetchLocks(pid, date);
+  if (!computeSlots({ date, durationMin: svc.durationMin, avail: PUB.avail, locks, tz: ptz() }).includes(start)) {
+    PUB.slots = computeSlots({ date, durationMin: svc.durationMin, avail: PUB.avail, locks, tz: ptz() }); PUB.start = null; renderBookingSheet();
+    throw new AppError("Esse horário acabou de ser ocupado. Escolha outro.");
+  }
+  const bref = doc(col("bookings")), token = doc(col("bookingStatus")).id;
+  const expiresAt = Timestamp.fromMillis(Date.now() + PUB.avail.pendingExpiryHours * 3600e3);
+  const batch = writeBatch(db);
+  batch.set(bref, { professionalId: pid, serviceId: svc.id, serviceName: svc.name, servicePrice: svc.price, durationMin: svc.durationMin, date, startMin: start, customerName: name, customerPhone: phone, status: "pending", statusToken: token, createdAt: serverTimestamp(), expiresAt });
+  batch.set(ref("bookingStatus", token), { professionalId: pid, bookingId: bref.id, status: "pending", date, startMin: start, durationMin: svc.durationMin, serviceName: svc.name, expiresAt });
+  slotsOf(start, svc.durationMin).forEach(s => batch.set(ref("slotLocks", lockId(pid, date, s)), { professionalId: pid, bookingId: bref.id, date, slot: s, expiresAt }));
+  try { await batch.commit(); }
+  catch (e) { if (e.code === "permission-denied") throw new AppError("Não foi possível reservar: o horário pode ter sido ocupado agora. Atualize e escolha outro."); throw e; }
+  const mine = JSON.parse(localStorage.getItem("nali_" + PUB.slug) || "[]"); mine.unshift(token); localStorage.setItem("nali_" + PUB.slug, JSON.stringify(mine.slice(0, 10)));
+  PUB.done = token; renderBookingSheet();
+};
+async function renderStatusPage() {
+  $("#app").innerHTML = `<div class="pub"><div class="card stack" id="st"><div class="skeleton"></div><div class="skeleton" style="width:60%"></div></div></div>`;
+  try {
+    const s = await getDoc(ref("bookingStatus", statusParam));
+    if (!s.exists()) { $("#st").innerHTML = `<h2>Solicitação não encontrada</h2><p class="muted">Confira o link recebido.</p>`; return; }
+    const d = s.data(); let st = d.status; if (st === "pending" && d.expiresAt.toMillis() < Date.now()) st = "expired";
+    const msg = { pending: "Aguardando a resposta da profissional.", confirmed: "Seu horário está confirmado. Até lá!", rejected: "A profissional não pôde atender nesse horário. Você pode escolher outro.", cancelled: "Este agendamento foi cancelado.", completed: "Atendimento concluído. Obrigada!", expired: "Esta solicitação expirou sem resposta. Faça uma nova solicitação." }[st];
+    $("#st").innerHTML = `<div class="row between"><h2>${esc(PUB.pro.businessName)}</h2>${chip(st)}</div><div><b>${esc(d.serviceName)}</b><div class="muted">${fmtLong(d.date)}, ${minToTime(d.startMin)}</div></div><p>${msg}</p>
+      <div class="row"><a class="btn ghost" href="?p=${esc(PUB.slug)}">Voltar à página</a><button class="btn soft" data-action="pub-refresh">Atualizar</button></div>`;
+  } catch (e) { $("#st").innerHTML = `<h2>Não foi possível carregar</h2><p class="muted">Verifique sua conexão.</p><button class="btn" data-action="pub-refresh">Tentar de novo</button>`; }
+}
+A["pub-refresh"] = () => renderStatusPage();
+
+/* ============================================================
+   11. INICIALIZAÇÃO
+   ============================================================ */
+function render() {
+  if (!CONFIGURED) return renderSetup();
+  if (PUB.slug) return renderPublic();
+  if (!S.ready) return loadingScreen();
+  if (!S.user) return renderAuth();
+  if (!S.loaded) return loadingScreen("Carregando seu espaço…");
+  if (!S.pro.onboardingDone) return renderOnboarding();
+  const r = location.hash.replace("#/", ""); if (VIEWS[r]) S.route = r;
+  renderShell();
+}
+window.addEventListener("offline", () => toast("Você está offline. Alterações não serão salvas até a conexão voltar.", "error"));
+window.addEventListener("online", () => toast("Conexão restabelecida.", "ok"));
+
+if (CONFIGURED) {
+  if (PUB.slug) { render(); loadPublic(); }
+  else onAuthStateChanged(auth, async user => {
+    resetState(); S.user = user; S.ready = true; S.draft = null;
+    if (!user) return render();
+    render();
+    try { await loadAccount(user); render(); }
+    catch (e) { console.error(e); toast(friendlyError(e), "error"); $("#app").innerHTML = `<div class="auth"><div class="box card center stack"><h2>Não foi possível carregar</h2><p class="muted">Verifique sua conexão.</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div></div>`; }
+  });
+} else render();
+</script>
+</body>
+</html>
