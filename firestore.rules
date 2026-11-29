@@ -27,12 +27,16 @@ service cloud.firestore {
       allow get: if true;
       allow list: if false;
       allow create, update: if isOwner(uid)
-        && request.resource.data.keys().hasOnly(['name','businessName','phone','description','slug',
+        && request.resource.data.keys().hasOnly(['name','businessName','phone','description','slug','photo',
              'timezone','onboardingStep','onboardingDone','createdAt','updatedAt'])
         && optStr(request.resource.data, 'name', 2, 80)
         && optStr(request.resource.data, 'businessName', 2, 80)
         && optStr(request.resource.data, 'phone', 0, 20)
         && optStr(request.resource.data, 'description', 0, 300)
+        // foto de perfil: JPEG em base64 (já reduzida pelo app), vazio = sem foto
+        && (!('photo' in request.resource.data) || request.resource.data.photo == ''
+            || (request.resource.data.photo is string && request.resource.data.photo.size() <= 100000
+                && request.resource.data.photo.matches('data:image/jpeg;base64,.*')))
         && optStr(request.resource.data, 'timezone', 1, 50)
         && (!('onboardingStep' in request.resource.data) ||
             (request.resource.data.onboardingStep is int

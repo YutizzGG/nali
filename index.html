@@ -173,6 +173,7 @@ textarea.in{min-height:84px;resize:vertical}
 .shortcuts a.btn svg{width:22px;height:22px}
 
 /* Agenda */
+.ag-foot{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:center}
 .ag-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .tl{display:flex;flex-direction:column;gap:10px}
 .tl .seg{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:stretch}
@@ -232,7 +233,10 @@ textarea.in{min-height:84px;resize:vertical}
 .pub{max-width:640px;margin:0 auto;padding:20px 16px 60px;display:flex;flex-direction:column;gap:18px}
 .pub-hero{position:relative;overflow:hidden;background:var(--ink-d);color:#FCEFF3;border-radius:30px;padding:28px 24px 30px;display:flex;flex-direction:column;gap:8px}
 .pub-hero .hero-star{right:-8px;top:-10px;width:116px}
-.pub-hero .avatar{width:54px;height:54px;border-radius:50%;background:var(--blush);color:var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:500;font-size:24px;margin-bottom:10px}
+.pub-hero .avatar{width:54px;height:54px;border-radius:50%;background:var(--blush);color:var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:500;font-size:24px;margin-bottom:10px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-up{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.photo-up .avatar{width:76px;height:76px;flex:none;border-radius:50%;background:var(--blush);color:var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:500;font-size:32px;overflow:hidden}
 .pub-hero h1{color:#fff;font-size:32px;max-width:85%}
 .pub-hero .muted{color:#E3B9C5}
 .pub-hero p{color:#F6DCE3}
@@ -361,6 +365,7 @@ const LOGO_TEXT = "M922.3,511.0 921.3,512.0 921.3,726.7 922.0,727.7 955.0,727.7 
 const LOGO_STAR = "M1008.3,377.0 1007.7,387.3 1007.0,390.3 1007.0,394.0 1004.0,409.7 1000.7,419.0 998.3,424.0 997.7,424.7 997.7,425.3 994.7,430.0 991.7,433.7 986.0,439.3 981.3,443.0 970.3,449.0 961.0,452.0 959.7,452.0 957.3,453.0 956.0,453.0 953.0,454.0 940.7,455.3 955.0,457.0 956.7,457.7 960.0,458.0 968.3,460.7 970.0,461.7 974.0,463.0 979.3,466.0 985.3,470.3 990.0,474.7 994.0,479.7 998.7,487.0 1004.0,500.3 1005.0,504.0 1005.0,505.7 1006.0,509.7 1006.0,512.0 1007.0,516.0 1007.0,519.7 1007.3,520.0 1007.7,528.0 1008.0,528.3 1008.3,533.0 1008.7,528.3 1009.0,528.0 1009.0,521.7 1009.7,518.3 1009.7,515.0 1010.3,513.3 1010.7,509.3 1011.3,507.7 1011.7,504.3 1012.3,503.0 1012.7,500.3 1014.7,494.7 1019.7,484.0 1025.0,476.7 1033.0,469.0 1038.3,465.3 1042.0,463.7 1042.7,463.0 1056.7,458.0 1060.0,457.7 1061.7,457.0 1066.0,456.7 1068.0,456.0 1075.3,455.3 1058.7,453.0 1057.3,452.3 1051.7,451.0 1044.7,448.0 1039.3,445.0 1038.7,445.0 1032.7,441.0 1022.7,431.0 1020.0,427.0 1017.3,421.3 1016.7,420.7 1014.7,416.0 1014.7,415.0 1013.0,410.3 1010.0,396.3Z";
 const LOGO = (h = 30) => `<span class="logo" role="img" aria-label="Nali"><svg viewBox="245 374 836 362" height="${h}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${LOGO_TEXT}"/><path fill="#D591A1" d="${LOGO_STAR}"/></svg></span>`;
 const STAR = () => `<svg class="hero-star" viewBox="939 375 139 160" aria-hidden="true"><path d="${LOGO_STAR}"/></svg>`;
+const avatarInner = pro => { const ph = pro?.photo; return typeof ph === "string" && ph.startsWith("data:image/jpeg;base64,") ? `<img src="${esc(ph)}" alt="">` : esc((pro?.businessName || pro?.name || "N").charAt(0).toUpperCase()); };
 const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ""}</svg>`;
 
 function friendlyError(e) {
@@ -681,7 +686,7 @@ const OB_TITLES = ["Dados profissionais", "Serviços", "Horários de atendimento
 function renderOnboarding() {
   const st = S.ob.step, p = S.pro;
   let body = "";
-  if (st === 1) body = `<form class="stack" data-form="ob1">
+  if (st === 1) body = `${photoUploader(p)}<form class="stack" data-form="ob1" style="margin-top:18px">
       <label class="f">Seu nome<input class="in" name="name" required minlength="2" maxlength="80" value="${esc(p.name)}"></label>
       <label class="f">Nome do espaço<input class="in" name="businessName" required minlength="2" maxlength="80" value="${esc(p.businessName)}" placeholder="Ex.: Studio Mariana Nails"></label>
       <label class="f">Telefone<input class="in" name="phone" required inputmode="tel" maxlength="20" value="${esc(p.phone)}" placeholder="(11) 99999-9999"></label>
@@ -726,6 +731,57 @@ F.ob4 = async f => {
   await setDoc(ref("professionals", S.user.uid), { onboardingDone: true, onboardingStep: 4, updatedAt: serverTimestamp() }, { merge: true });
   Object.assign(S.pro, { slug, onboardingDone: true }); S.route = "home"; location.hash = "#/home"; toast("Tudo pronto! Sua página está no ar.", "ok"); renderShell();
 };
+
+/* ---------- Foto de perfil ----------
+   A imagem é recortada em quadrado, reduzida (320 px) e salva como JPEG em base64 no próprio
+   documento da profissional (cabe no plano gratuito, sem Firebase Storage). */
+const PHOTO_PREFIX = "data:image/jpeg;base64,";
+function photoUploader(p) {
+  return `<div class="photo-up"><div class="avatar" aria-hidden="true">${avatarInner(p)}</div>
+    <div class="stack" style="gap:8px"><b>Foto de perfil</b><span class="small muted">Aparece no topo da sua página pública.</span>
+      <div class="row wrap"><button type="button" class="btn soft sm" data-action="photo-pick">${icon("edit")} ${p?.photo ? "Trocar foto" : "Escolher foto"}</button>
+      <button type="button" class="btn ghost sm" data-action="photo-remove" ${p?.photo ? "" : "hidden"}>Remover</button></div>
+      <input type="file" id="photo-in" accept="image/*" hidden></div></div>`;
+}
+async function loadImage(file) {
+  try { return await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch (_) {
+    const url = URL.createObjectURL(file);
+    try { return await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; }); }
+    finally { URL.revokeObjectURL(url); }
+  }
+}
+async function resizePhoto(file) {
+  if (!file.type.startsWith("image/")) throw new AppError("Escolha um arquivo de imagem (JPG, PNG…).");
+  if (file.size > 20 * 1024 * 1024) throw new AppError("A imagem é muito grande. Escolha uma de até 20 MB.");
+  let img; try { img = await loadImage(file); } catch (_) { throw new AppError("Não foi possível ler essa imagem. Tente uma foto JPG ou PNG."); }
+  const w = img.width || img.naturalWidth, h = img.height || img.naturalHeight, side = Math.min(w, h), SIZE = 320;
+  const c = document.createElement("canvas"); c.width = c.height = SIZE;
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, SIZE, SIZE);
+  g.imageSmoothingQuality = "high"; g.drawImage(img, (w - side) / 2, (h - side) / 2, side, side, 0, 0, SIZE, SIZE);
+  if (img.close) img.close();
+  let out = c.toDataURL("image/jpeg", 0.85);
+  if (out.length > 90000) out = c.toDataURL("image/jpeg", 0.65);
+  if (!out.startsWith(PHOTO_PREFIX) || out.length > 100000) throw new AppError("Não foi possível reduzir essa imagem. Tente outra foto.");
+  return out;
+}
+function paintPhoto() {
+  document.querySelectorAll("#app .avatar").forEach(el => { el.innerHTML = avatarInner(S.pro); });
+  const pick = $('[data-action="photo-pick"]'), rm = $('[data-action="photo-remove"]');
+  if (pick) pick.innerHTML = `${icon("edit")} ${S.pro.photo ? "Trocar foto" : "Escolher foto"}`;
+  if (rm) rm.hidden = !S.pro.photo;
+}
+async function savePhoto(photo) {
+  await setDoc(ref("professionals", S.user.uid), { photo, updatedAt: serverTimestamp() }, { merge: true });
+  S.pro.photo = photo; paintPhoto();
+}
+A["photo-pick"] = () => $("#photo-in").click();
+A["photo-remove"] = async () => { await savePhoto(""); toast("Foto removida.", "ok"); };
+document.addEventListener("change", e => {
+  const inp = e.target; if (inp.id !== "photo-in") return;
+  const file = inp.files?.[0]; if (!file) return;
+  run(inp, async () => { try { await savePhoto(await resizePhoto(file)); toast("Foto atualizada.", "ok"); } finally { inp.value = ""; } });
+});
 
 /* ---------- Serviços (formulário compartilhado) ---------- */
 function serviceFields(s = {}) {
@@ -876,6 +932,7 @@ VIEWS.space = () => {
   return `<h1>Meu espaço</h1>
     <div class="card stack"><h3>Link da sua página</h3><div class="copybox"><span class="grow small">${esc(url)}</span><button class="btn soft sm" data-action="copy-link">${icon("copy")} Copiar</button></div>
       <a class="btn ghost sm" style="align-self:flex-start" target="_blank" rel="noopener" data-action="noop" href="${esc(url)}">${icon("ext")} Abrir página pública</a></div>
+    <div class="card">${photoUploader(p)}</div>
     <div class="card"><form class="stack" data-form="space"><h3>Dados do espaço</h3>
       <div class="grid2"><label class="f">Seu nome<input class="in" name="name" required minlength="2" maxlength="80" value="${esc(p.name)}"></label>
       <label class="f">Nome do espaço<input class="in" name="businessName" required minlength="2" maxlength="80" value="${esc(p.businessName)}"></label></div>
@@ -957,7 +1014,7 @@ VIEWS.agenda = () => {
         if (s.type === "block") return `<div class="seg">${t}<div class="ev block"><div class="row between"><span><b>Bloqueado</b> ${minToTime(s.start)}–${minToTime(s.end)}<br><span class="muted small">${esc(s.x.note || "Sem observação")}</span></span><button class="btn ghost sm" data-action="blk-del" data-id="${s.x.id}">Liberar</button></div></div></div>`;
         const st = effStatus(s.b); return `<div class="seg">${t}<button class="ev ${st}" data-action="bk-open" data-id="${s.b.id}"><div class="row between">${evMeta(s.b)}${chip(st)}</div><div class="muted small">${minToTime(s.start)}–${minToTime(s.end)}</div></button></div>`; }).join("")}
       ${!out.length && cfg ? "" : ""}</div>${agBookings(date).length || S.blocks.some(x => x.date === date) ? "" : (cfg ? `<p class="muted small center">Nenhum agendamento neste dia.</p>` : "")}
-      <div><button class="btn soft sm" data-action="blk-new" data-date="${date}">${icon("lock")} Bloquear horário</button></div>`;
+      <div class="ag-foot"><button class="btn soft sm" data-action="blk-new" data-date="${date}">${icon("lock")} Bloquear horário</button></div>`;
   } else if (view === "week") {
     const s = weekStart(date), t = today();
     body = `<div class="week">${Array.from({ length: 7 }, (_, i) => { const d = addDays(s, i), items = agBookings(d), bl = S.blocks.filter(x => x.date === d);
@@ -1014,7 +1071,7 @@ function publicMarkup({ pro, services, avail, preview = false }) {
   const hours = [1, 2, 3, 4, 5, 6, 0].filter(i => avail?.days?.[i]?.open).map(i => `<div class="row between small"><span>${DOW[i]}</span><span class="muted">${avail.days[i].start}–${avail.days[i].end}</span></div>`).join("");
   const mine = preview ? [] : JSON.parse(localStorage.getItem("nali_" + PUB.slug) || "[]");
   return `<div class="pub">
-    <div class="pub-hero">${STAR()}<div class="avatar" aria-hidden="true">${esc((pro.businessName || pro.name || "N").charAt(0).toUpperCase())}</div>
+    <div class="pub-hero">${STAR()}<div class="avatar" aria-hidden="true">${avatarInner(pro)}</div>
       <h1>${esc(pro.businessName || "Meu espaço")}</h1><div class="muted">com ${esc(pro.name || "")}</div>${pro.description ? `<p style="margin-top:6px">${esc(pro.description)}</p>` : ""}</div>
     <div class="card"><h2 style="margin-bottom:4px">Serviços</h2>
       ${services.length ? services.map(s => `<div class="svc"><div class="grow"><b>${esc(s.name)}</b>${s.description ? `<div class="muted small">${esc(s.description)}</div>` : ""}<div class="muted small">${icon("clock").replace('class="ic"', 'class="ic" style="width:14px;height:14px;vertical-align:-2px"')} ${s.durationMin} min · <b style="color:var(--text)">${brl(s.price)}</b></div></div>
