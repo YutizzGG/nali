@@ -218,7 +218,7 @@ service cloud.firestore {
 ## 3. Publicar na Vercel (ou GitHub Pages)
 
 **Vercel (sem build):**
-1. Crie um repositório no GitHub com **todo o conteúdo da pasta `nali`** na raiz (`index.html`, `firebase-config.js`, `manifest.json`, `sw.js`, `icons/`, `firestore.rules`).
+1. Crie um repositório no GitHub com `index.html`, `firebase-config.js`, `firestore.rules`, `manifest.webmanifest`, `sw.js`, `vercel.json`, `favicon.ico` e a pasta `icons/` na raiz.
 2. Em https://vercel.com → **Add New → Project** → importe o repositório.
 3. *Framework Preset*: **Other**. Deixe *Build Command* e *Output Directory* vazios → **Deploy**.
 4. Adicione o domínio gerado (`seu-projeto.vercel.app`) em **Firebase → Authentication → Domínios autorizados**.
@@ -228,23 +228,16 @@ Alternativa: arrastar a pasta para https://vercel.com/new (deploy direto) ou usa
 
 ---
 
-## 3.1 Instalar como aplicativo (PWA)
+## 3.1 Instalar como app (PWA)
 
-A NALI é um PWA instalável. Arquivos envolvidos (todos na raiz do site):
-- `manifest.json` — nome, cores e ícones do app.
-- `sw.js` — service worker (cache do app e funcionamento da tela inicial offline).
-- `icons/` — ícones 192/512, maskable (Android) e `apple-touch-icon` (iOS), gerados a partir da logo.
+A Nali é um PWA instalável (somente o **painel da profissional**; as páginas públicas das clientes `?p=...` não oferecem instalação).
 
-**Para instalar (precisa estar em HTTPS, ex.: a URL da Vercel):**
-- **Android/Chrome:** abra o site → menu (⋮) → **Instalar app** (ou use o botão **Instalar app** em *Configurações*).
-- **iPhone/Safari:** **Compartilhar** → **Adicionar à Tela de Início**.
-- **Desktop/Chrome:** ícone de instalar na barra de endereço.
-
-**Como o cache funciona:** páginas e arquivos do site usam "rede primeiro" (você sempre recebe a versão mais nova quando há internet). Os dados (Firestore e login) **nunca** são guardados em cache — sem internet, o app abre, mas agenda e solicitações só carregam quando a conexão voltar. Ao alterar arquivos do site, aumente `CACHE_VERSION` no `sw.js`.
-
-**Checagem:** no Chrome, DevTools → *Application* → *Manifest* (sem erros) e *Service Workers* (status "activated"). Para testar localmente use `python3 -m http.server` e abra `localhost:8000` (localhost conta como seguro).
-
-**Observação:** o app instalado abre o painel da profissional. A página pública de cada cliente continua sendo o link `?p=identificador`.
+- **Android (Chrome):** no painel, toque em **Instalar** (banner no Início ou card em Configurações) ou menu (⋮) › **Instalar app**.
+- **iPhone/iPad (Safari):** toque em **Compartilhar** › **Adicionar à Tela de Início**. O botão Instalar mostra esse passo a passo.
+- Requer HTTPS (a Vercel já fornece).
+- Arquivos: `manifest.webmanifest`, `sw.js`, `icons/`, `favicon.ico` e `vercel.json` (cabeçalhos de cache do service worker). Suba todos junto com o `index.html`.
+- O service worker guarda o app e o SDK do Firebase para abrir rápido e funcionar sem conexão. **Agendar e consultar dados continua exigindo internet**; Firestore e Auth nunca passam pelo cache.
+- Ao publicar nova versão, quem está com o app aberto vê "Nova versão disponível". Para forçar a limpeza do cache, aumente `VERSION` em `sw.js`.
 
 ---
 

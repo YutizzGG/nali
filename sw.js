@@ -1,40 +1,122 @@
-/* NALI — Service Worker
- * - Pré-cache do "app shell" (index, config, manifest, ícones).
- * - Navegação: rede primeiro (você sempre recebe a versão nova), cache como reserva offline.
- * - SDK do Firebase e fontes (CDN): cache após o primeiro uso, para o app abrir offline.
- * - NUNCA intercepta Firestore/Auth (outros domínios): dados sempre vêm do servidor.
- * Para forçar atualização do cache após mudar arquivos, aumente CACHE_VERSION. */
-const CACHE_VERSION = "nali-v1";
-const SHELL = ["./", "index.html", "firebase-config.js", "manifest.json",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
-const CDN_HOSTS = ["www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
+/* Nali - service worker
+   - App shell em cache para abrir rápido e funcionar sem conexão (a fila em si precisa de internet).
+   - HTML e JS do próprio site: rede primeiro, cache como reserva (deploys chegam na hora).
+   - SDK do Firebase e fontes: cache. Firestore/Auth (APIs) NUNCA passam pelo cache.
+   Para forçar a renovação de todo o cache, aumente VERSION. */
+const VERSION = 'nali-v1';
+const SHELL = VERSION + '-shell';
+const RUNTIME = VERSION + '-runtime';
 
-self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE_VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+const SHELL_FILES = [
+  './',
+  './index.html',
+  './firebase-config.js',
+  './manifest.webmanifest',
+  './favicon.ico',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/maskable-192.png',
+  './icons/maskable-512.png',
+  './icons/apple-touch-icon.png',
+  './icons/favicon.svg',
+  './icons/favicon-32.png'
+];
+const FIREBASE = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const WARM_REMOTE = [FIREBASE + 'firebase-app.js', FIREBASE + 'firebase-auth.js', FIREBASE + 'firebase-firestore.js'];
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const shell = await caches.open(SHELL);
+    await shell.addAll(SHELL_FILES);
+    const runtime = await caches.open(RUNTIME);
+    // melhor esforço: não impede a instalação se a rede falhar
+    await Promise.allSettled(WARM_REMOTE.map(u => runtime.add(new Request(u, { mode: 'cors' }))));
+  })());
 });
-self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keep = [SHELL, RUNTIME];
+    const names = await caches.keys();
+    await Promise.all(names.filter(n => !keep.includes(n)).map(n => caches.delete(n)));
+    await self.clients.claim();
+  })());
 });
-self.addEventListener("fetch", e => {
-  const req = e.request;
-  if (req.method !== "GET") return;
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+const cacheable = res => res && (res.ok || res.type === 'opaque');
+
+async function networkFirst(req, cacheName, fallbackKey) {
+  const cache = await caches.open(cacheName);
+  try {
+    const res = await fetch(req);
+    if (cacheable(res)) cache.put(fallbackKey || req, res.clone());
+    return res;
+  } catch (err) {
+    const hit = await cache.match(fallbackKey || req, { ignoreSearch: true });
+    if (hit) return hit;
+    throw err;
+  }
+}
+
+async function cacheFirst(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (cacheable(res)) cache.put(req, res.clone());
+  return res;
+}
+
+async function staleWhileRevalidate(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(req);
+  const refresh = fetch(req).then(res => { if (cacheable(res)) cache.put(req, res.clone()); return res; }).catch(() => null);
+  return hit || (await refresh) || Response.error();
+}
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Páginas (inclui ?p=... e ?s=...): rede primeiro, reserva offline = index.html em cache
-  if (req.mode === "navigate" && url.origin === location.origin) {
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE_VERSION).then(c => c.put("index.html", copy)); return res; })
-      .catch(() => caches.match("index.html", { ignoreSearch: true })));
+  // Páginas: rede primeiro; offline cai no index em cache
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      networkFirst(req, SHELL, './index.html').catch(async () => (await caches.match('./index.html')) || Response.error())
+    );
     return;
   }
-  // Arquivos do próprio site: rede primeiro, cache como reserva
-  if (url.origin === location.origin) {
-    e.respondWith(fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE_VERSION).then(c => c.put(req, copy)); } return res; })
-      .catch(() => caches.match(req, { ignoreSearch: true })));
+
+  if (url.origin === self.location.origin) {
+    if (url.pathname === '/sw.js' || url.pathname.endsWith('/sw.js')) return;
+    if (/\.(?:js|json|html|webmanifest)$/.test(url.pathname)) {
+      event.respondWith(networkFirst(req, SHELL));
+    } else {
+      event.respondWith(staleWhileRevalidate(req, SHELL));
+    }
     return;
   }
-  // SDK do Firebase (JS) e fontes: cache primeiro
-  if (CDN_HOSTS.includes(url.hostname)) {
-    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE_VERSION).then(c => c.put(req, copy)); } return res; })));
+
+  // SDK do Firebase (URL com versão fixa) e fontes
+  if (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
+    event.respondWith(cacheFirst(req, RUNTIME));
+  } else if (url.hostname === 'fonts.googleapis.com') {
+    event.respondWith(staleWhileRevalidate(req, RUNTIME));
+  } else if (url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(cacheFirst(req, RUNTIME));
   }
-  // qualquer outro domínio (Firestore, Auth...) passa direto, sem cache
+  // qualquer outra origem (Firestore, Auth, etc.): segue direto para a rede
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of list) { if ('focus' in c) return c.focus(); }
+    return self.clients.openWindow('./');
+  })());
 });
