@@ -183,7 +183,9 @@ service cloud.firestore {
 
     // ---------- customers: privado da profissional ----------
     match /customers/{id} {
-      allow read: if signedIn() && resource.data.professionalId == request.auth.uid;
+      // get por id: o id começa com o uid, então funciona também para documento ainda inexistente (transação)
+      allow get: if signedIn() && id.matches('^' + request.auth.uid + '_[0-9]{10,15}$');
+      allow list: if signedIn() && resource.data.professionalId == request.auth.uid;
       allow create: if signedIn()
         && request.resource.data.professionalId == request.auth.uid
         && id.matches('^' + request.auth.uid + '_[0-9]{10,15}$')
@@ -216,13 +218,33 @@ service cloud.firestore {
 ## 3. Publicar na Vercel (ou GitHub Pages)
 
 **Vercel (sem build):**
-1. Crie um repositório no GitHub com `index.html`, `firebase-config.js` e `firestore.rules` na raiz.
+1. Crie um repositório no GitHub com **todo o conteúdo da pasta `nali`** na raiz (`index.html`, `firebase-config.js`, `manifest.json`, `sw.js`, `icons/`, `firestore.rules`).
 2. Em https://vercel.com → **Add New → Project** → importe o repositório.
 3. *Framework Preset*: **Other**. Deixe *Build Command* e *Output Directory* vazios → **Deploy**.
 4. Adicione o domínio gerado (`seu-projeto.vercel.app`) em **Firebase → Authentication → Domínios autorizados**.
 5. O link público de cada profissional é `https://seu-projeto.vercel.app/?p=identificador`.
 
 Alternativa: arrastar a pasta para https://vercel.com/new (deploy direto) ou usar GitHub Pages (Settings → Pages → branch `main`, pasta `/root`).
+
+---
+
+## 3.1 Instalar como aplicativo (PWA)
+
+A NALI é um PWA instalável. Arquivos envolvidos (todos na raiz do site):
+- `manifest.json` — nome, cores e ícones do app.
+- `sw.js` — service worker (cache do app e funcionamento da tela inicial offline).
+- `icons/` — ícones 192/512, maskable (Android) e `apple-touch-icon` (iOS), gerados a partir da logo.
+
+**Para instalar (precisa estar em HTTPS, ex.: a URL da Vercel):**
+- **Android/Chrome:** abra o site → menu (⋮) → **Instalar app** (ou use o botão **Instalar app** em *Configurações*).
+- **iPhone/Safari:** **Compartilhar** → **Adicionar à Tela de Início**.
+- **Desktop/Chrome:** ícone de instalar na barra de endereço.
+
+**Como o cache funciona:** páginas e arquivos do site usam "rede primeiro" (você sempre recebe a versão mais nova quando há internet). Os dados (Firestore e login) **nunca** são guardados em cache — sem internet, o app abre, mas agenda e solicitações só carregam quando a conexão voltar. Ao alterar arquivos do site, aumente `CACHE_VERSION` no `sw.js`.
+
+**Checagem:** no Chrome, DevTools → *Application* → *Manifest* (sem erros) e *Service Workers* (status "activated"). Para testar localmente use `python3 -m http.server` e abra `localhost:8000` (localhost conta como seguro).
+
+**Observação:** o app instalado abre o painel da profissional. A página pública de cada cliente continua sendo o link `?p=identificador`.
 
 ---
 

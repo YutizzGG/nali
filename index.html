@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#A75E78">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NALI">
 <title>NALI — Agendamento para nail designers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -826,6 +833,7 @@ VIEWS.settings = () => {
       <label class="f">Prazo para responder solicitações (horas)<input class="in" type="number" name="expiry" min="1" max="168" step="1" required value="${a.pendingExpiryHours ?? 24}"></label></div>
       <p class="small muted">Solicitações não respondidas dentro do prazo expiram e o horário é liberado.</p>
       <button class="btn" type="submit" style="align-self:flex-start">Salvar configurações</button></form></div>
+    ${installCard()}
     <div class="card stack"><h3>Conta</h3><div class="muted">${esc(S.user.email)}</div>
       <div class="row wrap"><button class="btn ghost sm" data-action="pw-reset">Enviar link para trocar a senha</button><button class="btn danger sm" data-action="logout">Sair da conta</button></div></div>`;
 };
@@ -1022,6 +1030,26 @@ async function renderStatusPage() {
   } catch (e) { $("#st").innerHTML = `<h2>Não foi possível carregar</h2><p class="muted">Verifique sua conexão.</p><button class="btn" data-action="pub-refresh">Tentar de novo</button>`; }
 }
 A["pub-refresh"] = () => renderStatusPage();
+
+/* ============================================================
+   PWA — instalação e service worker
+   ============================================================ */
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (S.loaded && S.route === "settings") renderShell(); });
+window.addEventListener("appinstalled", () => { installEvt = null; toast("NALI instalado!", "ok"); if (S.loaded && S.route === "settings") renderShell(); });
+function installCard() {
+  if (isStandalone()) return `<div class="card stack"><h3>Aplicativo</h3><p class="muted small">Você já está usando o NALI instalado.</p></div>`;
+  return `<div class="card stack"><h3>Instalar o NALI</h3><p class="muted small">Abra a agenda direto da tela inicial, em tela cheia, como um aplicativo.</p>
+    ${installEvt ? `<button class="btn" style="align-self:flex-start" data-action="pwa-install">${icon("plus")} Instalar app</button>`
+      : isIOS() ? `<p class="small">No iPhone: toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</p>`
+      : `<p class="small muted">Se o botão não aparecer, use o menu do navegador (⋮) e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p>`}</div>`;
+}
+A["pwa-install"] = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; renderShell(); };
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker não registrado:", err)));
+}
 
 /* ============================================================
    11. INICIALIZAÇÃO

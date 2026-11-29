@@ -157,7 +157,9 @@ service cloud.firestore {
 
     // ---------- customers: privado da profissional ----------
     match /customers/{id} {
-      allow read: if signedIn() && resource.data.professionalId == request.auth.uid;
+      // get por id: o id começa com o uid, então funciona também para documento ainda inexistente (transação)
+      allow get: if signedIn() && id.matches('^' + request.auth.uid + '_[0-9]{10,15}$');
+      allow list: if signedIn() && resource.data.professionalId == request.auth.uid;
       allow create: if signedIn()
         && request.resource.data.professionalId == request.auth.uid
         && id.matches('^' + request.auth.uid + '_[0-9]{10,15}$')
