@@ -7,7 +7,10 @@ Sistema de agendamento para nail designers em **um único arquivo de aplicação
 ## 1. Configurar o Firebase
 
 1. Acesse https://console.firebase.google.com e crie um projeto (pode desativar o Google Analytics).
-2. **Authentication → Começar → Método de login → E-mail/senha → Ativar.**
+2. **Authentication → Começar → Método de login → ative E-mail/senha, Google e Apple.**
+   - **Google:** basta ativar e escolher o e-mail de suporte do projeto.
+   - **Apple:** exige conta Apple Developer. Crie um *Services ID*, uma chave *Sign in with Apple* e informe Team ID, Key ID e a chave privada no Firebase. Copie o *callback* que o Firebase mostra (`https://SEU-PROJETO.firebaseapp.com/__/auth/handler`) para o Services ID, junto com o domínio do site.
+   - O selo "Último login" da tela de acesso é guardado só no aparelho (localStorage), sem custo e sem dados no servidor.
 3. **Firestore Database → Criar banco de dados** (modo produção; escolha uma região próxima, ex.: `southamerica-east1`).
 4. **Firestore → Regras:** cole o conteúdo de `firestore.rules` (também na seção 2) e clique em **Publicar**.
 5. **Configurações do projeto (engrenagem) → Seus apps → Web (`</>`)** → registre o app e copie o objeto `firebaseConfig`.

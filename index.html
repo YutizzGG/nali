@@ -130,6 +130,33 @@ textarea.in{min-height:84px;resize:vertical}
 .auth{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 70% at 50% 0,var(--blush),var(--paper) 72%)}
 .auth .box{width:100%;max-width:420px;animation:fade .3s}
 .auth .card{padding:28px;border-radius:26px}
+
+/* Tela de acesso (login) */
+.lg{min-height:100vh;min-height:100dvh;display:flex;justify-content:center;background:var(--paper)}
+.lg-box{width:100%;max-width:460px;display:flex;flex-direction:column;background:var(--petal);position:relative;overflow:hidden}
+.lg-art{position:relative;flex:1 1 auto;min-height:280px;display:flex;align-items:flex-end;justify-content:center}
+.lg-art.compact{flex:none;min-height:0;height:124px}
+.lg-art svg{display:block;width:100%;height:100%}
+.lg-logo{position:absolute;left:0;right:0;top:calc(22px + env(safe-area-inset-top,0px));display:flex;justify-content:center;pointer-events:none;z-index:1}
+.lg-back{position:absolute;left:12px;top:calc(14px + env(safe-area-inset-top,0px));z-index:2;color:var(--ink)}
+.lg-sheet{position:relative;z-index:1;margin-top:-26px;background:#fff;border-radius:28px 28px 0 0;padding:30px 24px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.lg-sheet h1{font-size:24px;margin-bottom:4px}
+.lg-compact-form{display:flex;flex-direction:column;gap:14px}
+.sbtn{min-height:54px;font-size:15.5px;width:100%;gap:10px}
+.sbtn svg{width:20px;height:20px;flex:none}
+.sbtn.apple{background:#000;color:#fff} .sbtn.apple:hover{background:#1f1f1f}
+.sbtn.google{background:#fff;color:var(--ink-d);border-color:#E9CDD6}
+.sbtn.loading svg{opacity:0}
+.lg-badge{position:absolute;top:-10px;right:20px;background:var(--rose);color:#2E1A22;font-size:11.5px;font-weight:600;line-height:1;padding:5px 10px;border-radius:99px;box-shadow:0 0 0 3px #fff;pointer-events:none}
+.lg-links{display:flex;justify-content:space-between;gap:12px;font-size:13.5px}
+.lg-foot{font-size:12.5px;color:var(--gray);text-align:center;margin-top:6px;line-height:1.5}
+.lg-foot a{color:var(--ink)}
+.play .nl{animation:rise .85s cubic-bezier(.2,.8,.2,1) var(--d) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(54px)}}
+@media (min-width:600px){
+  .lg{padding:28px;align-items:center}
+  .lg-box{min-height:min(840px,calc(100dvh - 56px));border-radius:32px;box-shadow:var(--shadow)}
+}
 .steps{display:flex;gap:6px;margin:6px 0 4px}
 .steps span{flex:1;height:5px;border-radius:9px;background:var(--blush)} .steps span.on{background:var(--ink)}
 .wrap-narrow{max-width:640px;margin:0 auto;padding:24px 16px 60px}
@@ -310,7 +337,8 @@ import { firebaseConfig as FIREBASE_CONFIG } from "./firebase-config.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signOut, sendPasswordResetEmail, setPersistence, browserLocalPersistence,
-  deleteUser, reauthenticateWithCredential, EmailAuthProvider }
+  deleteUser, reauthenticateWithCredential, EmailAuthProvider,
+  GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, getAdditionalUserInfo }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs,
   onSnapshot, writeBatch, runTransaction, serverTimestamp, Timestamp }
@@ -418,6 +446,8 @@ function friendlyError(e) {
     "auth/invalid-credential": "E-mail ou senha incorretos.", "auth/wrong-password": "E-mail ou senha incorretos.",
     "auth/user-not-found": "E-mail ou senha incorretos.", "auth/invalid-email": "E-mail inválido.",
     "auth/email-already-in-use": "Este e-mail já tem cadastro. Tente entrar.", "auth/weak-password": "A senha precisa ter pelo menos 6 caracteres.",
+    "auth/account-exists-with-different-credential": "Este e-mail já tem cadastro com outro método de acesso. Entre com o método que você usou antes.",
+    "auth/operation-not-allowed": "Este método de acesso ainda não foi ativado no Firebase.", "auth/unauthorized-domain": "Este domínio não está autorizado no Firebase.",
     "auth/too-many-requests": "Muitas tentativas. Aguarde um pouco e tente de novo.", "auth/network-request-failed": "Sem conexão com a internet. Verifique e tente de novo.",
     "unavailable": "Sem conexão com o servidor. Nada foi salvo — tente novamente.", "permission-denied": "O servidor recusou a operação (permissão ou conflito). Nada foi salvo.",
     "failed-precondition": "Operação não pôde ser concluída agora. Tente novamente.", "aborted": "Houve conflito simultâneo. Tente novamente."
@@ -546,7 +576,7 @@ async function fetchLocks(pid, date) {
    6. ESTADO E CAMADA DE DADOS
    ============================================================ */
 const S = { ready: false, loaded: false, user: null, pro: null, avail: null, services: [], bookings: [], customers: [], blocks: [],
-  authMode: "login", route: "home", ag: { view: "day", date: null }, reqTab: "pending", ob: { step: 1 }, draft: null, unsubs: [], expiring: new Set(), pendingName: "", sub: null, subKey: "" };
+  authMode: "home", artPlayed: false, route: "home", ag: { view: "day", date: null }, reqTab: "pending", ob: { step: 1 }, draft: null, unsubs: [], expiring: new Set(), pendingName: "", sub: null, subKey: "" };
 const tzOf = () => S.pro?.timezone || localTz();
 const curSub = () => subState(S.sub);
 const subOk = () => ["active", "expiring"].includes(curSub().state);
@@ -683,35 +713,119 @@ function renderSetup() {
     ${LOGO(28)}<h2>Falta configurar o Firebase</h2>
     <p class="muted">Abra o edite o arquivo <b>firebase-config.js</b> e cole as credenciais do seu projeto. Os passos completos estão no LEIAME.md.</p></div></div></div>`;
 }
+/* Último método de login (guardado só neste aparelho) */
+const LAST_KEY = "nali:lastLogin", REDIR_KEY = "nali:redirMethod";
+const lastLogin = () => { try { const v = localStorage.getItem(LAST_KEY); return v === "apple" || v === "google" || v === "email" ? v : ""; } catch { return ""; } };
+const saveLastLogin = m => { try { localStorage.setItem(LAST_KEY, m); } catch {} };
+
+const APPLE_IC = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>`;
+const GOOGLE_IC = `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
+const MAIL_IC = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 8.5 12 14l8.5-5.5"/></svg>`;
+const BACK_IC = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>`;
+
+/** Arte da tela de acesso: cinco unhas amendoadas, cada uma com um acabamento. */
+function loginArt(play) {
+  const N = [
+    { x: 56, a: -7, h: 165, g: "gNude" }, { x: 128, a: -3.5, h: 195, g: "gRose" },
+    { x: 200, a: 0, h: 222, g: "gPlum", star: true }, { x: 272, a: 3.5, h: 195, g: "gBlush", tip: true },
+    { x: 344, a: 7, h: 165, g: "gPink" }
+  ];
+  const shape = h => `M-32 0V${-(h - 60)}C-32 ${-(h - 24)} -13 ${-h} 0 ${-h}S32 ${-(h - 24)} 32 ${-(h - 60)}V0Z`;
+  const nails = N.map((n, i) => {
+    const d = shape(n.h);
+    return `<g class="nl" style="--d:${(i * 0.07).toFixed(2)}s"><g transform="translate(${n.x} 352) rotate(${n.a})">
+      <clipPath id="nc${i}"><path d="${d}"/></clipPath>
+      <path d="${d}" fill="url(#${n.g})"/>
+      ${n.tip ? `<path clip-path="url(#nc${i})" d="M-40 ${-(n.h - 52)}Q0 ${-(n.h - 70)} 40 ${-(n.h - 52)}V${-n.h - 10}H-40Z" fill="#D591A1"/>` : ""}
+      <rect x="-22" y="${-(n.h - 46)}" width="7" height="${n.h - 80}" rx="3.5" fill="url(#gloss)"/>
+      ${n.star ? `<use href="#star" x="10" y="${-(n.h - 74)}" fill="#fff" opacity=".92"/>` : ""}
+    </g></g>`;
+  }).join("");
+  const grad = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  return `<svg class="${play ? "play" : ""}" viewBox="0 0 400 330" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+    <defs>${grad("gPlum", "#85505C", "#4A2C35")}${grad("gRose", "#E7A9B7", "#C67D90")}${grad("gNude", "#F5D8DA", "#E2B3BB")}${grad("gBlush", "#FFF3F6", "#FDDFE6")}${grad("gPink", "#F5CBD6", "#E3A2B3")}
+      <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <path id="star" d="M0-14C1-4 4-1 14 0 4 1 1 4 0 14-1 4-4 1-14 0-4-1-1-4 0-14Z"/></defs>
+    <circle cx="200" cy="300" r="190" fill="#FDDFE6"/>
+    <g transform="translate(66 96)"><use href="#star" fill="#D591A1"/></g>
+    <g transform="translate(336 72) scale(1.3)"><use href="#star" fill="#633D45"/></g>
+    <g transform="translate(306 138) scale(.6)"><use href="#star" fill="#D591A1"/></g>
+    ${nails}</svg>`;
+}
+
 function renderAuth() {
-  const m = S.authMode;
-  const titles = { login: "Entrar", signup: "Criar conta", reset: "Recuperar senha" };
-  $("#app").innerHTML = `<div class="auth"><div class="box stack" style="gap:22px;align-items:center">
-    ${LOGO(64)}
-    <div class="card stack" style="gap:16px">
-      <div><h2>${titles[m]}</h2><p class="muted small" style="margin-top:4px">${m === "login" ? "Acesse sua agenda." : m === "signup" ? "Comece em poucos minutos." : "Enviaremos um link para o seu e-mail."}</p></div>
-      <form class="stack" data-form="auth-${m}" novalidate-off>
+  const m = S.authMode, last = lastLogin();
+  if (m === "home") {
+    const play = !S.artPlayed; S.artPlayed = true;
+    const badge = k => last === k ? `<span class="lg-badge">Último login</span>` : "";
+    $("#app").innerHTML = `<div class="lg"><div class="lg-box">
+      <div class="lg-art"><div class="lg-logo">${LOGO(30)}</div>${loginArt(play)}</div>
+      <div class="lg-sheet">
+        <h1>Entrar ou criar conta</h1>
+        <button class="btn ghost sbtn google" type="button" data-action="auth-social" data-method="google">${GOOGLE_IC}Continuar com Google${badge("google")}</button>
+        <button class="btn soft sbtn" type="button" data-action="auth-mode" data-mode="login">${MAIL_IC}Continuar com e-mail${badge("email")}</button>
+        <p class="lg-foot">Ao continuar, você aceita os <a href="termos.html" target="_blank" rel="noopener">Termos</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a>.</p>
+      </div></div></div>`;
+    return;
+  }
+  const titles = { login: "Entrar com e-mail", signup: "Criar conta", reset: "Recuperar senha" };
+  $("#app").innerHTML = `<div class="lg"><div class="lg-box">
+    <div class="lg-art compact"><button class="icon-btn lg-back" type="button" aria-label="Voltar" data-action="auth-mode" data-mode="${m === "reset" ? "login" : "home"}">${BACK_IC}</button><div class="lg-logo">${LOGO(30)}</div></div>
+    <div class="lg-sheet">
+      <h1>${titles[m]}</h1>
+      ${m === "reset" ? `<p class="muted small" style="margin-top:-8px">Enviaremos um link para o seu e-mail.</p>` : ""}
+      <form class="lg-compact-form" data-form="auth-${m}" novalidate-off>
         ${m === "signup" ? `<label class="f">Seu nome<input class="in" name="name" required minlength="2" maxlength="80" autocomplete="name"></label>` : ""}
         <label class="f">E-mail<input class="in" type="email" name="email" required autocomplete="email" inputmode="email"></label>
         ${m !== "reset" ? `<label class="f">Senha<input class="in" type="password" name="password" required minlength="6" autocomplete="${m === "login" ? "current-password" : "new-password"}"></label>` : ""}
         ${m === "signup" ? `<label class="f">Chave de ativação <span class="hint">opcional — você recebe ao assinar</span><input class="in keyin" name="key" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NALI-XXXX-XXXX-XXXX-XXXX"></label>` : ""}
         ${m === "signup" ? `<label class="check"><input type="checkbox" name="terms" required><span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>` : ""}
-        <button class="btn block" type="submit">${m === "reset" ? "Enviar link" : titles[m]}</button>
+        <button class="btn block" type="submit">${m === "reset" ? "Enviar link" : m === "login" ? "Entrar" : "Criar conta"}</button>
       </form>
-      <div class="small center stack" style="gap:6px">
-        ${m === "login" ? `<a href="#" data-action="auth-mode" data-mode="reset">Esqueci minha senha</a><span class="muted">Ainda não tem conta? <a href="#" data-action="auth-mode" data-mode="signup">Cadastre-se</a></span>` : `<a href="#" data-action="auth-mode" data-mode="login">Voltar para entrar</a>`}
+      <div class="lg-links">
+        ${m === "login" ? `<a href="#" data-action="auth-mode" data-mode="reset">Esqueci a senha</a><a href="#" data-action="auth-mode" data-mode="signup">Criar conta</a>` : `<a href="#" data-action="auth-mode" data-mode="login">Já tenho conta</a>`}
       </div>
-      <div class="legal">${legalLinks()}</div>
+      ${m === "signup"
+        ? `<div class="legal"><a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a><a href="termos.html" target="_blank" rel="noopener">Termos</a></div>`
+        : `<p class="lg-foot">Ao continuar, você aceita os <a href="termos.html" target="_blank" rel="noopener">Termos</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a>.</p>`}
     </div></div></div>`;
 }
+
+/** Acesso com Apple ou Google. Conta nova recebe o perfil e o registro de aceite, como no cadastro por e-mail. */
+const socialProvider = m => {
+  if (m === "apple") { const p = new OAuthProvider("apple.com"); p.addScope("email"); p.addScope("name"); return p; }
+  const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" }); return p;
+};
+async function finishSocial(cred, m) {
+  saveLastLogin(m);
+  if (!getAdditionalUserInfo(cred)?.isNewUser) return;
+  const name = String(cred.user.displayName || "").trim().slice(0, 80);
+  const data = { timezone: localTz(), onboardingStep: 1, onboardingDone: false, termsAcceptedAt: serverTimestamp(), termsVersion: LEGAL_V, createdAt: serverTimestamp() };
+  if (name.length >= 2) data.name = name;
+  await setDoc(ref("professionals", cred.user.uid), data, { merge: true });
+  if (S.pro && name) S.pro.name = S.pro.name || name;
+}
+A["auth-social"] = async el => {
+  const m = el.dataset.method, provider = socialProvider(m);
+  try { await finishSocial(await signInWithPopup(auth, provider), m); }
+  catch (e) {
+    const c = e?.code || "";
+    if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request" || c === "auth/user-cancelled") return;
+    if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment") {
+      try { sessionStorage.setItem(REDIR_KEY, m); } catch {}
+      await signInWithRedirect(auth, provider); return;
+    }
+    throw e;
+  }
+};
 A["auth-mode"] = el => { S.authMode = el.dataset.mode; renderAuth(); };
-F["auth-login"] = async f => { const d = new FormData(f); await signInWithEmailAndPassword(auth, d.get("email").trim(), d.get("password")); };
+F["auth-login"] = async f => { const d = new FormData(f); await signInWithEmailAndPassword(auth, d.get("email").trim(), d.get("password")); saveLastLogin("email"); };
 F["auth-signup"] = async f => {
   const d = new FormData(f), name = d.get("name").trim(); S.pendingName = name;
   if (!d.get("terms")) throw new AppError("Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.");
   const rawKey = String(d.get("key") || "").trim();
   if (rawKey && !KEY_RE.test(normKey(rawKey))) throw new AppError("A chave de ativação parece incorreta. Confira, ou deixe o campo em branco e ative depois em Assinatura.");
-  const cred = await createUserWithEmailAndPassword(auth, d.get("email").trim(), d.get("password"));
+  const cred = await createUserWithEmailAndPassword(auth, d.get("email").trim(), d.get("password")); saveLastLogin("email");
   await setDoc(ref("professionals", cred.user.uid), { name, timezone: localTz(), onboardingStep: 1, onboardingDone: false, termsAcceptedAt: serverTimestamp(), termsVersion: LEGAL_V, createdAt: serverTimestamp() }, { merge: true });
   if (S.pro) { S.pro.name = S.pro.name || name; }
   if (rawKey) {
@@ -1451,13 +1565,20 @@ window.addEventListener("online", () => toast("Conexão restabelecida.", "ok"));
 initPWA();
 if (CONFIGURED) {
   if (PUB.slug) { render(); loadPublic(); }
-  else onAuthStateChanged(auth, async user => {
+  else {
+    getRedirectResult(auth).then(cred => {
+      if (!cred) return;
+      let m = "google"; try { m = sessionStorage.getItem(REDIR_KEY) || m; sessionStorage.removeItem(REDIR_KEY); } catch {}
+      return finishSocial(cred, m);
+    }).catch(e => { console.error(e); toast(friendlyError(e), "error"); });
+    onAuthStateChanged(auth, async user => {
     resetState(); S.user = user; S.ready = true; S.draft = null;
-    if (!user) return render();
+    if (!user) { S.authMode = "home"; return render(); }
     render();
     try { await loadAccount(user); render(); }
     catch (e) { console.error(e); toast(friendlyError(e), "error"); $("#app").innerHTML = `<div class="auth"><div class="box card center stack"><h2>Não foi possível carregar</h2><p class="muted">Verifique sua conexão.</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div></div>`; }
   });
+  }
 } else render();
 </script>
 </body>
