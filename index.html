@@ -135,22 +135,20 @@ textarea.in{min-height:84px;resize:vertical}
 .lg{min-height:100vh;min-height:100dvh;display:flex;justify-content:center;background:var(--paper)}
 .lg-box{width:100%;max-width:460px;display:flex;flex-direction:column;background:var(--petal);position:relative;overflow:hidden}
 .lg-art{position:relative;flex:1 1 auto;min-height:280px;display:flex;align-items:flex-end;justify-content:center}
-.lg-art.compact{flex:none;min-height:0;height:124px}
-.lg-art svg{display:block;width:100%;height:100%}
+.lg-art > svg{display:block;width:100%;height:100%;max-height:288px}
+.lg-back svg{width:24px;height:24px}
 .lg-logo{position:absolute;left:0;right:0;top:calc(22px + env(safe-area-inset-top,0px));display:flex;justify-content:center;pointer-events:none;z-index:1}
+.auth.rel{position:relative}
 .lg-back{position:absolute;left:12px;top:calc(14px + env(safe-area-inset-top,0px));z-index:2;color:var(--ink)}
-.lg-sheet{position:relative;z-index:1;margin-top:-26px;background:#fff;border-radius:28px 28px 0 0;padding:30px 24px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
-.lg-sheet h1{font-size:24px;margin-bottom:4px}
-.lg-compact-form{display:flex;flex-direction:column;gap:14px}
-.sbtn{min-height:54px;font-size:15.5px;width:100%;gap:10px}
-.sbtn svg{width:20px;height:20px;flex:none}
-.sbtn.apple{background:#000;color:#fff} .sbtn.apple:hover{background:#1f1f1f}
+.lg-sheet{position:relative;z-index:1;margin-top:-26px;background:#fff;border-radius:28px 28px 0 0;padding:32px 24px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.lg-sheet h1{font-size:24px;margin-bottom:10px}
+.sbtn{min-height:54px;font-size:15.5px;font-weight:600;width:100%;padding:0 52px;border:1.5px solid transparent}
+.sbtn svg{position:absolute;left:20px;top:50%;margin-top:-10px;width:20px;height:20px}
 .sbtn.google{background:#fff;color:var(--ink-d);border-color:#E9CDD6}
 .sbtn.loading svg{opacity:0}
-.lg-badge{position:absolute;top:-10px;right:20px;background:var(--rose);color:#2E1A22;font-size:11.5px;font-weight:600;line-height:1;padding:5px 10px;border-radius:99px;box-shadow:0 0 0 3px #fff;pointer-events:none}
-.lg-links{display:flex;justify-content:space-between;gap:12px;font-size:13.5px}
-.lg-foot{font-size:12.5px;color:var(--gray);text-align:center;margin-top:6px;line-height:1.5}
-.lg-foot a{color:var(--ink)}
+.lg-badge{position:absolute;top:-9px;right:18px;background:var(--rose);color:#2E1A22;font-size:10.5px;font-weight:600;line-height:1;padding:4px 8px;border-radius:99px;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.lg-foot{font-size:13px;color:var(--gray);text-align:center;margin-top:14px;line-height:1.6}
+.lg-foot a{color:var(--ink);font-weight:600}
 .play .nl{animation:rise .85s cubic-bezier(.2,.8,.2,1) var(--d) backwards}
 @keyframes rise{from{opacity:0;transform:translateY(54px)}}
 @media (min-width:600px){
@@ -768,26 +766,24 @@ function renderAuth() {
       </div></div></div>`;
     return;
   }
-  const titles = { login: "Entrar com e-mail", signup: "Criar conta", reset: "Recuperar senha" };
-  $("#app").innerHTML = `<div class="lg"><div class="lg-box">
-    <div class="lg-art compact"><button class="icon-btn lg-back" type="button" aria-label="Voltar" data-action="auth-mode" data-mode="${m === "reset" ? "login" : "home"}">${BACK_IC}</button><div class="lg-logo">${LOGO(30)}</div></div>
-    <div class="lg-sheet">
-      <h1>${titles[m]}</h1>
-      ${m === "reset" ? `<p class="muted small" style="margin-top:-8px">Enviaremos um link para o seu e-mail.</p>` : ""}
-      <form class="lg-compact-form" data-form="auth-${m}" novalidate-off>
+  // Entrar/cadastrar/recuperar por e-mail: interface clássica do Nali (cartão sobre fundo rosado)
+  const titles = { login: "Entrar", signup: "Criar conta", reset: "Recuperar senha" };
+  $("#app").innerHTML = `<div class="auth rel"><button class="icon-btn lg-back" type="button" aria-label="Voltar" data-action="auth-mode" data-mode="${m === "reset" ? "login" : "home"}">${BACK_IC}</button><div class="box stack" style="gap:22px;align-items:center">
+    ${LOGO(64)}
+    <div class="card stack" style="gap:16px">
+      <div><h2>${titles[m]}</h2><p class="muted small" style="margin-top:4px">${m === "login" ? "Acesse sua agenda." : m === "signup" ? "Comece em poucos minutos." : "Enviaremos um link para o seu e-mail."}</p></div>
+      <form class="stack" data-form="auth-${m}" novalidate-off>
         ${m === "signup" ? `<label class="f">Seu nome<input class="in" name="name" required minlength="2" maxlength="80" autocomplete="name"></label>` : ""}
         <label class="f">E-mail<input class="in" type="email" name="email" required autocomplete="email" inputmode="email"></label>
         ${m !== "reset" ? `<label class="f">Senha<input class="in" type="password" name="password" required minlength="6" autocomplete="${m === "login" ? "current-password" : "new-password"}"></label>` : ""}
         ${m === "signup" ? `<label class="f">Chave de ativação <span class="hint">opcional — você recebe ao assinar</span><input class="in keyin" name="key" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NALI-XXXX-XXXX-XXXX-XXXX"></label>` : ""}
         ${m === "signup" ? `<label class="check"><input type="checkbox" name="terms" required><span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>` : ""}
-        <button class="btn block" type="submit">${m === "reset" ? "Enviar link" : m === "login" ? "Entrar" : "Criar conta"}</button>
+        <button class="btn block" type="submit">${m === "reset" ? "Enviar link" : titles[m]}</button>
       </form>
-      <div class="lg-links">
-        ${m === "login" ? `<a href="#" data-action="auth-mode" data-mode="reset">Esqueci a senha</a><a href="#" data-action="auth-mode" data-mode="signup">Criar conta</a>` : `<a href="#" data-action="auth-mode" data-mode="login">Já tenho conta</a>`}
+      <div class="small center stack" style="gap:6px">
+        ${m === "login" ? `<a href="#" data-action="auth-mode" data-mode="reset">Esqueci minha senha</a><span class="muted">Ainda não tem conta? <a href="#" data-action="auth-mode" data-mode="signup">Cadastre-se</a></span>` : `<a href="#" data-action="auth-mode" data-mode="login">Voltar para entrar</a>`}
       </div>
-      ${m === "signup"
-        ? `<div class="legal"><a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a><a href="termos.html" target="_blank" rel="noopener">Termos</a></div>`
-        : `<p class="lg-foot">Ao continuar, você aceita os <a href="termos.html" target="_blank" rel="noopener">Termos</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a>.</p>`}
+      <div class="legal">${legalLinks()}</div>
     </div></div></div>`;
 }
 
